@@ -112,6 +112,33 @@ button.btn:hover{background:var(--ink);color:var(--white)}
 .prose p,.prose li{color:#24344F}
 .prose code{font-family:var(--cond);background:var(--white);border:1px solid var(--rule);padding:1px 5px;border-radius:2px}
 
+
+/* check */
+.check{max-width:760px;padding:40px 0 72px}
+.check h1{font-weight:600;font-size:36px;letter-spacing:-.4px;margin:0 0 10px}
+.check .lead{color:var(--muted);margin:0 0 24px}
+.check form{display:flex;gap:10px;margin-bottom:8px}
+.check form .search{flex:1}
+.hint{color:var(--muted);font-size:14px;margin:0 0 28px}
+.result{background:var(--white);border:1px solid var(--rule);padding:22px 24px;margin-top:8px}
+.result h2{font-size:22px;font-weight:600;margin:0 0 4px}
+.result .meta{color:var(--muted);margin:0 0 18px}
+.verdict{font-weight:600;font-size:18px;margin:0 0 16px;padding-left:12px;border-left:4px solid var(--signal)}
+.verdict.no{border-color:var(--gold)}
+.rules{list-style:none;margin:0;padding:0}
+.rules li{display:grid;grid-template-columns:28px 1fr;gap:6px;padding:12px 0;border-top:1px solid var(--grid)}
+.rules .mark{font-family:var(--cond);font-weight:600;font-size:18px;line-height:1.3}
+.rules .ok{color:var(--signal)} .rules .bad{color:var(--flag)}
+.rules strong{display:block}
+.rules span.d{color:var(--muted);font-size:15px}
+.fix{margin-top:18px;padding-top:14px;border-top:2px solid var(--ink)}
+.fix h3{font-size:17px;font-weight:600;margin:0 0 8px}
+.fix li{margin-bottom:6px;color:#24344F}
+.cands{list-style:none;padding:0;margin:0}
+.cands li{border-top:1px solid var(--grid);padding:10px 0}
+.cands button{all:unset;cursor:pointer;color:var(--signal);font-weight:600}
+.cands button:focus-visible{outline:3px solid var(--gold)}
+
 footer{border-top:1px solid var(--rule);background:var(--white);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:22px 24px}
 
@@ -130,6 +157,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <a class="brand" href="#/" aria-label="Ohmetric home"><img src="logo-mark.svg" alt=""><span>ohmetric</span></a>
     <nav aria-label="Main">
       <a href="#/" data-nav="home">Sources</a>
+      <a href="#/check" data-nav="check">Check a source</a>
       <a href="#/method" data-nav="method">Method</a>
       <a href="#/about" data-nav="about">About</a>
     </nav>
@@ -194,6 +222,7 @@ function route(){
   document.querySelectorAll('nav a').forEach(a => a.removeAttribute('aria-current'));
   if(h.startsWith('source/')) renderProfile(h.slice(7));
   else if(h === 'method'){ document.querySelector('[data-nav=method]').setAttribute('aria-current','page'); renderMethod(); }
+  else if(h === 'check' || h.startsWith('check/')){ document.querySelector('[data-nav=check]').setAttribute('aria-current','page'); renderCheck(decodeURIComponent(h.slice(6))); }
   else if(h === 'about'){ document.querySelector('[data-nav=about]').setAttribute('aria-current','page'); renderAbout(); }
   else { document.querySelector('[data-nav=home]').setAttribute('aria-current','page'); renderHome(); }
   window.scrollTo(0,0);
@@ -240,7 +269,7 @@ function renderHome(){
         <label for="q" class="vh" style="position:absolute;left:-9999px">Search sources</label>
         <input id="q" type="search" placeholder="Search by name, ISSN or publisher" value="${esc(state.q)}" autocomplete="off" ${DB?'':'disabled'}>
       </div>
-      <p class="scope">Covers <b>${DB?Object.keys(DB.subfields).length:10} subfields</b>, from signal processing and power electronics to computer vision and biomedical engineering.</p>
+      <p class="scope">Not listed? <a href="#/check">Check why</a>, free. Covers <b>${DB?Object.keys(DB.subfields).length:10} subfields</b>, from signal processing and power electronics to computer vision and biomedical engineering.</p>
     </div>
     ${trace()}
   </section>
@@ -388,6 +417,98 @@ function renderMethod(){
   <h2>Corrections</h2>
   <p>If a source's record looks wrong, the fix usually belongs in OpenAlex itself, and it will appear in the next Ohmetric build.</p>
   </article>`;
+}
+
+/* ---------- eligibility check ---------- */
+const OA='https://api.openalex.org';
+const normIssn = q => { const m=q.replace(/[^0-9xX]/g,''); return m.length===8 ? (m.slice(0,4)+'-'+m.slice(4)).toUpperCase() : null; };
+async function oa(path){ const r=await fetch(OA+path); if(r.status===404) return null; if(!r.ok) throw new Error('OpenAlex answered '+r.status); return r.json(); }
+
+function renderCheck(q){
+  document.title='Check a source — Ohmetric';
+  app.innerHTML=`<section class="check">
+    <h1>Check a source</h1>
+    <p class="lead">See whether a journal or conference series is in Ohmetric and, if it is not, which inclusion rule it does not meet yet. The check is free and runs on live OpenAlex data.</p>
+    <form id="cf" role="search"><div class="search"><label for="cq" style="position:absolute;left:-9999px">ISSN or name</label>
+      <input id="cq" type="search" placeholder="ISSN, such as 2169-3536, or the source's name" value="${esc(q)}" autocomplete="off"></div>
+      <button class="btn" type="submit">Check</button></form>
+    <p class="hint">An ISSN gives the most exact result.</p>
+    <div id="cr" aria-live="polite"></div></section>`;
+  document.getElementById('cf').addEventListener('submit',e=>{e.preventDefault(); const v=document.getElementById('cq').value.trim(); if(v) location.hash='#/check/'+encodeURIComponent(v);});
+  if(q) runCheck(q);
+}
+
+async function runCheck(q){
+  const out=document.getElementById('cr');
+  out.innerHTML='<p class="hint">Checking…</p>';
+  try{
+    const issn=normIssn(q);
+    // 1) already listed?
+    if(DB){
+      const ql=q.toLowerCase();
+      const hit=DB.sources.find(s=> issn ? (s.issn===issn || (s.issns||'').includes(issn)) : s.name.toLowerCase()===ql);
+      if(hit){ out.innerHTML=`<div class="result"><h2>${esc(hit.name)}</h2><p class="meta">${esc(hit.publisher||'')}</p>
+        <p class="verdict">Listed in Ohmetric</p><p><a href="#/source/${hit.id}">Open its profile</a></p></div>`; return; }
+    }
+    // 2) find it in OpenAlex
+    let src=null;
+    if(issn) src=await oa(`/sources/issn:${issn}`);
+    else{
+      const r=await oa(`/sources?search=${encodeURIComponent(q)}&per_page=6&select=id,display_name,issn_l,host_organization_name,type,works_count`);
+      const list=(r&&r.results)||[];
+      if(list.length===1) src=await oa(`/sources/${list[0].id.split('/').pop()}`);
+      else if(list.length>1){
+        out.innerHTML=`<div class="result"><h2>Which source do you mean?</h2><ul class="cands">${list.map(c=>`<li><button data-i="${esc(c.issn_l||c.id.split('/').pop())}">${esc(c.display_name)}</button><br><span class="hint" style="margin:0">${esc(c.host_organization_name||'Publisher unknown')}${c.issn_l?` · ISSN ${esc(c.issn_l)}`:''} · ${fmt.format(c.works_count||0)} items</span></li>`).join('')}</ul></div>`;
+        out.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{ location.hash='#/check/'+encodeURIComponent(b.dataset.i); }));
+        return;
+      }
+    }
+    if(!src){ out.innerHTML=notInOpenAlex(q, !!issn); return; }
+    const sid=src.id.split('/').pop();
+    if(DB && DB.byId[sid]){ location.hash='#/source/'+sid; return; }
+    // 3) evaluate the rules
+    const [y0,y1]=DB?DB.window:[2023,2025];
+    const subs=DB?Object.keys(DB.subfields):['1702','1705','1707','1708','1710','1711','1712','2204','2207','2208'];
+    const g=await oa(`/works?filter=primary_location.source.id:${sid},publication_year:${y0}-${y1},type:article|review|preprint|conference-paper&group_by=primary_topic.subfield.id`);
+    const groups=(g&&g.group_by)||[];
+    const inScope=groups.filter(x=>subs.includes(String(x.key).split('/').pop())).reduce((a,x)=>a+x.count,0);
+    const byYear=Object.fromEntries((src.counts_by_year||[]).map(c=>[c.year,c.works_count]));
+    let total=0; for(let y=y0;y<=y1;y++) total+=byYear[y]||0;
+    const share= total? Math.min(inScope/total,1):0;
+    const top=groups.slice(0,3).map(x=>`${esc(x.key_display_name)} (${fmt.format(x.count)})`).join(', ');
+    const typeOk = src.type==='journal' || src.type==='conference';
+    const rules=[
+      {ok:typeOk, t:'Is a journal or a conference series', d: typeOk?`OpenAlex lists it as a ${esc(src.type)}.`:`OpenAlex lists it as a ${esc(src.type||'source of unknown type')}. Repositories, book series and other types are not covered.`},
+      {ok:inScope>=50, t:`At least 50 in-scope items in ${y0}–${y1}`, d:`It has ${fmt.format(inScope)} articles, reviews, preprints or conference papers in Ohmetric's ten subfields in those years.`},
+      {ok:share>=0.33, t:'At least one third of its items in scope', d:`${Math.round(share*100)}% of its ${fmt.format(total)} items fall in scope.${top?` Its largest subfields: ${top}.`:''}`},
+    ];
+    const pass=rules.every(r=>r.ok);
+    const fixes=[];
+    if(!rules[1].ok) fixes.push('Check that every article has a DOI registered with Crossref, with its title, abstract and references. OpenAlex builds its records from that metadata, and items without it are often missed or misclassified.');
+    if(!rules[1].ok && inScope>0) fixes.push(`If the journal publishes regularly, it will meet this rule once it has 50 in-scope items over three years. ${fmt.format(Math.max(0,50-inScope))} more are needed at today's count.`);
+    if(!rules[2].ok) fixes.push('If most of the journal\'s papers are in fact engineering or computing, the subject classification may be wrong. Clear abstracts and keywords in the Crossref metadata help OpenAlex place papers in the right subfield. A journal that covers many fields on purpose is outside Ohmetric\'s scope by design, and that says nothing about its quality.');
+    if(!typeOk) fixes.push('If this is a journal, its record type can be corrected in OpenAlex (openalex.org, "Report an issue" on the source page).');
+    out.innerHTML=`<div class="result"><h2>${esc(src.display_name)}</h2>
+      <p class="meta">${esc(src.host_organization_name||'Publisher unknown')}${src.issn_l?` · ISSN ${esc(src.issn_l)}`:''}</p>
+      <p class="verdict ${pass?'':'no'}">${pass?'Meets every rule. It will appear in the next weekly build.':'Not in Ohmetric yet'}</p>
+      <ul class="rules">${rules.map(r=>`<li><span class="mark ${r.ok?'ok':'bad'}" aria-label="${r.ok?'Met':'Not met'}">${r.ok?'✓':'✕'}</span><div><strong>${r.t}</strong><span class="d">${r.d}</span></div></li>`).join('')}</ul>
+      ${fixes.length?`<div class="fix"><h3>What usually helps</h3><ul>${fixes.map(f=>`<li>${f}</li>`).join('')}</ul></div>`:''}
+      <p class="hint" style="margin:16px 0 0">Live data from <a href="https://openalex.org/sources/${esc(sid)}" rel="noopener">OpenAlex</a>. Inclusion is automatic: there is nothing to apply for and nothing to pay.</p></div>`;
+  }catch(e){
+    out.innerHTML=`<div class="result"><h2>The check could not finish</h2><p>OpenAlex did not answer (${esc(e.message||'network error')}). Try again in a minute.</p></div>`;
+  }
+}
+
+function notInOpenAlex(q, isIssn){
+  return `<div class="result"><h2>${isIssn?`No source with ISSN ${esc(normIssn(q))}`:`No source named “${esc(q)}”`}</h2>
+    <p class="verdict no">Not found in OpenAlex</p>
+    ${isIssn?'':'<p>Names are matched loosely, so try the ISSN too before you conclude that the source is missing.</p>'}
+    <p>Ohmetric is built from OpenAlex, so a source that OpenAlex does not know cannot be listed yet.</p>
+    <div class="fix"><h3>What usually helps</h3><ul>
+      <li>Register a DOI for every article with Crossref, and send full metadata: titles, authors with ORCID iDs, abstracts and references.</li>
+      <li>Make sure the ISSN is registered with the ISSN International Centre and printed on the journal's website and articles.</li>
+      <li>OpenAlex picks up new Crossref records within a few weeks. Check again after that.</li>
+    </ul></div></div>`;
 }
 
 /* ---------- about ---------- */
