@@ -28,7 +28,8 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: |
           if [ -z "$OPENALEX_API_KEY" ]; then
-            echo "::warning::No OPENALEX_API_KEY secret: running on the shared anonymous pool, which may be throttled."
+            echo "::error::Add the OPENALEX_API_KEY secret in Settings > Secrets and variables > Actions. OpenAlex requires a key to page past the first page of results."
+            exit 1
           fi
 
       - name: Build the index from OpenAlex

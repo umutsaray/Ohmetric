@@ -29,7 +29,7 @@ python3 pipeline/compact.py
 
 A full build uses about 1,200 of the 10,000 daily credits that a free OpenAlex key gives. The self-citation step stops on its own when the budget runs low and picks up where it left off on the next run.
 
-The key is optional. Without it the scripts use OpenAlex's shared anonymous pool, which works today but may be throttled. For the weekly workflow, add the key as a repository secret named `OPENALEX_API_KEY`, and optionally a contact address as a repository variable named `OPENALEX_MAILTO`. Never commit the key.
+A key is required: OpenAlex refuses to page past the first page of results without one. For the weekly workflow, add the key as a repository secret named `OPENALEX_API_KEY`, and optionally a contact address as a repository variable named `OPENALEX_MAILTO`. Never commit the key.
 
 ## Licences
 
