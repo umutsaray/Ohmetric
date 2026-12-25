@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 80" width="430" height="80" role="img" aria-label="Ohmetric — Open index for electrical, electronic and computer engineering">
+  <defs>
+    <style>@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&amp;family=Barlow+Semi+Condensed:wght@500&amp;display=swap');</style>
+  </defs>
+  <g transform="translate(4,8)">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 49 C10 42 10 15 32 13 C54 15 54 42 40 49" stroke="#0E2240" stroke-width="5.5"/>
+      <path d="M24 49 H13" stroke="#0E2240" stroke-width="5.5"/>
+      <path d="M40 49 H51" stroke="#0E2240" stroke-width="5.5"/>
+    </g>
+    <circle cx="9" cy="49" r="4.5" fill="#1F5FD1"/>
+    <circle cx="55" cy="49" r="4.5" fill="#1F5FD1"/>
+    <circle cx="32" cy="32" r="3.2" fill="#C8952C"/>
+  </g>
+  <text x="78" y="46" font-family="Barlow, 'Segoe UI', Arial, sans-serif" font-weight="600" font-size="38" fill="#0E2240" letter-spacing="-0.5">ohmetric</text>
+  <text x="80" y="66" font-family="'Barlow Semi Condensed', Barlow, Arial, sans-serif" font-weight="500" font-size="12.5" fill="#4A5A70">Open index for electrical, electronic &amp; computer engineering</text>
+</svg>

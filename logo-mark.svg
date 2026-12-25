@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ohmetric">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Omega: resistance symbol drawn as one continuous trace -->
+    <path d="M24 49 C10 42 10 15 32 13 C54 15 54 42 40 49" stroke="#0E2240" stroke-width="5.5"/>
+    <!-- terminals: schematic leads ending in nodes -->
+    <path d="M24 49 H13" stroke="#0E2240" stroke-width="5.5"/>
+    <path d="M40 49 H51" stroke="#0E2240" stroke-width="5.5"/>
+  </g>
+  <circle cx="9" cy="49" r="4.5" fill="#1F5FD1"/>
+  <circle cx="55" cy="49" r="4.5" fill="#1F5FD1"/>
+  <!-- a citation node inside the omega -->
+  <circle cx="32" cy="32" r="3.2" fill="#C8952C"/>
+</svg>

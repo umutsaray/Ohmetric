@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ohmetric — Open index for electrical, electronic and computer engineering</title>
+<meta name="description" content="Ohmetric is an open citation index with reproducible metrics for journals and conference proceedings in electrical, electronic and computer engineering. Built on OpenAlex open data.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F9FB; --white:#FFFFFF; --ink:#0E2240; --muted:#4A5A70;
+  --signal:#1F5FD1; --gold:#C8952C; --rule:#D5DCE4; --grid:#E6EBF1; --flag:#B3261E;
+  --cond:"Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "Barlow",system-ui,sans-serif}
+a{color:var(--signal);text-underline-offset:2px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--rule);background:var(--white)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px}
+.brand span{font-weight:600;font-size:24px;letter-spacing:-.3px}
+nav a{margin-left:22px;text-decoration:none;color:var(--muted);font-weight:500}
+nav a[aria-current="page"],nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:end;padding:56px 0 40px}
+.hero h1{font-weight:600;font-size:clamp(30px,3.6vw,42px);line-height:1.12;letter-spacing:-.6px;margin:0 0 18px;max-width:21ch}
+.hero p{color:var(--muted);margin:0 0 26px;max-width:46ch}
+.search{display:flex;border:1.5px solid var(--ink);background:var(--white);border-radius:3px}
+.search input{flex:1;border:0;background:transparent;font:inherit;padding:12px 14px;color:var(--ink);min-width:0}
+.search input:focus{outline:none}
+.search:focus-within{box-shadow:0 0 0 3px rgba(200,149,44,.45)}
+.hero .scope{margin:20px 0 0;color:var(--muted);font-size:15px}
+.scope b{color:var(--ink);font-weight:600}
+
+/* the trace: the one loud element */
+.scopebox{background:var(--ink);border-radius:4px;padding:18px 18px 12px;color:#C9D6EA}
+.scopebox svg{display:block;width:100%;height:auto}
+.scopebox .cap{display:flex;justify-content:space-between;font-family:var(--cond);font-size:14px;margin-top:8px}
+.scopebox .cap strong{color:#FFFFFF;font-weight:600}
+
+/* table */
+section.list{padding:8px 0 64px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:16px 0;border-top:1px solid var(--rule)}
+.controls label{font-size:15px;color:var(--muted);display:flex;gap:8px;align-items:center}
+select{font:inherit;font-size:15px;color:var(--ink);background:var(--white);border:1px solid var(--rule);padding:6px 8px;border-radius:3px}
+.count{margin-left:auto;font-family:var(--cond);color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--rule)}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--grid);vertical-align:middle}
+th{font-family:var(--cond);font-weight:600;font-size:15px;color:var(--muted);background:var(--white);position:sticky;top:0;white-space:nowrap}
+th button{all:unset;cursor:pointer}
+th button:focus-visible{outline:3px solid var(--gold)}
+th[aria-sort] button::after{content:" ↓";color:var(--signal)}
+th[aria-sort="ascending"] button::after{content:" ↑"}
+td.num,th.num{text-align:right;font-family:var(--cond);font-variant-numeric:tabular-nums}
+td a.name{color:var(--ink);font-weight:600;text-decoration:none}
+td a.name:hover{text-decoration:underline}
+td .sub{display:block;color:var(--muted);font-size:14px}
+.pct{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.pct i{display:block;width:64px;height:6px;background:var(--grid);position:relative}
+.pct i b{position:absolute;left:0;top:0;bottom:0;background:var(--signal)}
+.tag{display:inline-block;font-size:13px;line-height:1;padding:4px 6px;border:1px solid var(--rule);border-radius:2px;color:var(--muted);margin-right:4px;white-space:nowrap}
+.tag.flag{border-color:var(--flag);color:var(--flag)}
+.more{margin:16px 0 0}
+button.btn{font:inherit;font-weight:500;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);padding:8px 16px;border-radius:3px;cursor:pointer}
+button.btn:hover{background:var(--ink);color:var(--white)}
+.empty{background:var(--white);border:1px dashed var(--rule);padding:32px;color:var(--muted)}
+.empty h2{color:var(--ink);font-weight:600;font-size:22px;margin:0 0 6px}
+
+/* profile */
+.profile{padding:40px 0 72px}
+.back{display:inline-block;margin-bottom:20px;font-weight:500}
+.profile h1{font-weight:600;font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:0 0 6px;letter-spacing:-.4px}
+.profile .meta{color:var(--muted);margin:0 0 28px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:0 0 36px}
+.figs div{padding:14px 16px 16px 0}
+.figs dt{font-size:14px;color:var(--muted)}
+.figs dd{margin:2px 0 0;font-family:var(--cond);font-weight:600;font-size:30px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:44px}
+.profile h2{font-size:19px;font-weight:600;margin:0 0 12px}
+.chart{background:var(--white);border:1px solid var(--rule);padding:14px}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.mix{list-style:none;margin:0;padding:0}
+.mix li{display:grid;grid-template-columns:1fr 48px;gap:8px;align-items:center;margin-bottom:10px;font-size:15px}
+.mix .bar{grid-column:1/-1;height:6px;background:var(--grid)}
+.mix .bar b{display:block;height:100%;background:var(--ink)}
+.mix .v{text-align:right;font-family:var(--cond)}
+.signals{margin:28px 0 0}
+.signals .none{color:var(--muted)}
+.sig{border-left:3px solid var(--flag);padding:6px 0 6px 12px;margin-bottom:12px}
+.sig strong{display:block}
+.sig span{color:var(--muted);font-size:15px}
+.facts{margin:28px 0 0;font-size:15px}
+.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--grid);padding:7px 0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;text-align:right}
+
+/* method */
+.prose{max-width:68ch;padding:40px 0 72px}
+.prose h1{font-weight:600;font-size:36px;letter-spacing:-.4px;margin:0 0 16px}
+.prose h2{font-weight:600;font-size:21px;margin:34px 0 8px}
+.prose p,.prose li{color:#24344F}
+.prose code{font-family:var(--cond);background:var(--white);border:1px solid var(--rule);padding:1px 5px;border-radius:2px}
+
+footer{border-top:1px solid var(--rule);background:var(--white);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:22px 24px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:28px;padding-top:36px}
+  .cols{grid-template-columns:1fr}
+  .hide-sm{display:none}
+  nav a{margin-left:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="Ohmetric home"><img src="logo-mark.svg" alt=""><span>ohmetric</span></a>
+    <nav aria-label="Main">
+      <a href="#/" data-nav="home">Sources</a>
+      <a href="#/method" data-nav="method">Method</a>
+      <a href="#/about" data-nav="about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app" class="wrap" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap">
+    <span>Ohmetric is an independent, non-commercial research project. Free to use.</span>
+    <span>Data: <a href="https://openalex.org">OpenAlex</a> (CC0). Ohmetric is not affiliated with Clarivate, Elsevier or OpenAlex.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+const app = document.getElementById('app');
+const fmt = new Intl.NumberFormat('en-US');
+const fmt2 = new Intl.NumberFormat('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
+const SIG = {
+  volume_spike:{t:'Output spike',d:v=>`Last year's output was ${v}× the average of the three years before it. Sudden growth often comes from special issues or a change in editorial policy.`},
+  citedness_outlier:{t:'Unusual citation level',d:v=>`Two-year citedness (${fmt2.format(v)}) is far above other sources in the same subfield. This can be genuine impact, or a sign of coordinated citation. Worth a closer look.`},
+  very_high_output:{t:'Very high output',d:v=>`${fmt.format(v)} items in one year. Not a problem on its own, but review capacity is harder to judge at this scale.`}
+};
+let DB = null, state = {q:'', sf:'all', type:'all', oa:'all', sort:'cit2y', dir:-1, shown:50};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function load(){
+  try{
+    let raw;
+    const r = await fetch('data/sources.json', {cache:'no-cache'});
+    if(r.ok) raw = await r.json();
+    else {
+      // The build can also be served as numbered text parts that join into one JSON document.
+      const m = await (await fetch('data/manifest.json', {cache:'no-cache'})).json();
+      const names = Array.from({length:m.parts}, (_,i)=>`data/parts/p${String(i).padStart(2,'0')}.txt?v=${m.version}`);
+      const texts = await Promise.all(names.map(n => fetch(n).then(x => { if(!x.ok) throw 0; return x.text(); })));
+      raw = JSON.parse(texts.join('').replace(/^ohmetric-data\n/, ''));
+    }
+    const C = Object.fromEntries(raw.cols.map((c,i)=>[c,i]));
+    DB = {version:raw.version, built:raw.built, window:raw.window, subfields:raw.subfields};
+    DB.sources = raw.rows.map(x => {
+      const s = {};
+      for(const c of raw.cols) s[c] = x[C[c]];
+      s.id = 'S' + s.id;
+      s.type = s.type ? 'conference' : 'journal';
+      s.oa = !!s.oa; s.doaj = !!s.doaj;
+      const mix = {}; for(let i=0;i<s.mix.length;i+=2) mix[s.mix[i]] = s.mix[i+1]; s.mix = mix;
+      s.series = s.w.map((w,i)=>({y:raw.y0+i, w, c:s.c[i]}));
+      s.signals = s.signals.map(([k,v])=>({k,v}));
+      return s;
+    });
+    DB.byId = Object.fromEntries(DB.sources.map(s => [s.id, s]));
+  }catch(e){ DB = null; }
+  route();
+}
+
+function route(){
+  const h = location.hash.replace(/^#\/?/, '');
+  document.querySelectorAll('nav a').forEach(a => a.removeAttribute('aria-current'));
+  if(h.startsWith('source/')) renderProfile(h.slice(7));
+  else if(h === 'method'){ document.querySelector('[data-nav=method]').setAttribute('aria-current','page'); renderMethod(); }
+  else if(h === 'about'){ document.querySelector('[data-nav=about]').setAttribute('aria-current','page'); renderAbout(); }
+  else { document.querySelector('[data-nav=home]').setAttribute('aria-current','page'); renderHome(); }
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+
+/* ---------- trace (aggregate output of the indexed set) ---------- */
+function trace(){
+  const W=640,H=230,pl=8,pr=8,pt=14,pb=24;
+  const grid=[];
+  for(let i=0;i<=10;i++){const x=pl+i*(W-pl-pr)/10;grid.push(`<line x1="${x}" y1="${pt}" x2="${x}" y2="${H-pb}" stroke="#23395E" stroke-width="${i%5?0.6:1}"/>`);}
+  for(let i=0;i<=6;i++){const y=pt+i*(H-pt-pb)/6;grid.push(`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#23395E" stroke-width="${i%3?0.6:1}"/>`);}
+  let path='', labels='', cap='';
+  if(DB){
+    const years={};
+    DB.sources.forEach(s=>s.series.forEach(p=>{years[p.y]=(years[p.y]||0)+p.w;}));
+    const ys=Object.keys(years).map(Number).sort((a,b)=>a-b);
+    const max=Math.max(...ys.map(y=>years[y]))*1.12;
+    const X=i=>pl+i*(W-pl-pr)/(ys.length-1), Y=v=>H-pb-(v/max)*(H-pt-pb);
+    path=ys.map((y,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(years[y]).toFixed(1)}`).join(' ');
+    labels=ys.map((y,i)=> (i===0||i===ys.length-1||i%3===0)?`<text x="${X(i)}" y="${H-6}" fill="#8FA3C2" font-size="12" text-anchor="${i===0?'start':i===ys.length-1?'end':'middle'}" font-family="Barlow Semi Condensed, Barlow, Arial, sans-serif">${y}</text>`:'').join('');
+    const last=ys[ys.length-1];
+    cap=`<span>Items published per year across all indexed sources</span><span><strong>${fmt.format(years[last])}</strong> in ${last}</span>`;
+  } else {
+    path=`M${pl} ${H/2} L${W-pr} ${H/2}`;
+    cap=`<span>Awaiting the first data build</span><span><strong>0</strong> sources</span>`;
+  }
+  return `<div class="scopebox" aria-hidden="${DB?'false':'true'}">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly output of indexed sources">${grid.join('')}
+      <path d="${path}" fill="none" stroke="#5FA8FF" stroke-width="2.4" stroke-linejoin="round"/>${labels}</svg>
+    <div class="cap">${cap}</div></div>`;
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const n = DB ? DB.sources.length : 0;
+  const sfOpts = DB ? Object.entries(DB.subfields).map(([k,v])=>`<option value="${k}" ${state.sf===k?'selected':''}>${esc(v)}</option>`).join('') : '';
+  app.innerHTML = `
+  <section class="hero">
+    <div>
+      <h1>An open citation index for electrical, electronic and computer engineering</h1>
+      <p>Ohmetric indexes journals and conference proceedings and measures how their work is cited. Every number is computed from open data with a published method, so anyone can check it. Inclusion is automatic and free. Sources never apply or pay.</p>
+      <div class="search" role="search">
+        <label for="q" class="vh" style="position:absolute;left:-9999px">Search sources</label>
+        <input id="q" type="search" placeholder="Search by name, ISSN or publisher" value="${esc(state.q)}" autocomplete="off" ${DB?'':'disabled'}>
+      </div>
+      <p class="scope">Covers <b>${DB?Object.keys(DB.subfields).length:10} subfields</b>, from signal processing and power electronics to computer vision and biomedical engineering.</p>
+    </div>
+    ${trace()}
+  </section>
+  <section class="list" aria-label="Indexed sources">${DB ? `
+    <div class="controls">
+      <label>Subfield <select id="sf"><option value="all">All subfields</option>${sfOpts}</select></label>
+      <label>Type <select id="ty"><option value="all">Journals and conferences</option><option value="journal" ${state.type==='journal'?'selected':''}>Journals</option><option value="conference" ${state.type==='conference'?'selected':''}>Conferences</option></select></label>
+      <label>Access <select id="oa"><option value="all">Any</option><option value="oa" ${state.oa==='oa'?'selected':''}>Open access</option><option value="doaj" ${state.oa==='doaj'?'selected':''}>In DOAJ</option></select></label>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="tbl"></div>` : `
+    <div class="empty"><h2>The first data build is in preparation</h2>
+    <p>Ohmetric will list around a few thousand journals and conference proceedings once the first build from OpenAlex is published. Read the <a href="#/method">method</a> to see how sources are selected and scored.</p></div>`}
+  </section>`;
+  if(!DB) return;
+  const q=document.getElementById('q');
+  q.addEventListener('input', e=>{state.q=e.target.value; state.shown=50; table();});
+  document.getElementById('sf').addEventListener('change', e=>{state.sf=e.target.value; state.shown=50; table();});
+  document.getElementById('ty').addEventListener('change', e=>{state.type=e.target.value; state.shown=50; table();});
+  document.getElementById('oa').addEventListener('change', e=>{state.oa=e.target.value; state.shown=50; table();});
+  table();
+}
+
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  let rows=DB.sources.filter(s=>
+    (state.sf==='all' || s.primary==state.sf) &&
+    (state.type==='all' || s.type===state.type) &&
+    (state.oa==='all' || (state.oa==='oa'?s.oa:s.doaj)) &&
+    (!q || s.name.toLowerCase().includes(q) || (s.issn||'').includes(q) || (s.issns||'').includes(q) || (s.publisher||'').toLowerCase().includes(q)));
+  const k=state.sort, d=state.dir;
+  rows.sort((a,b)=> k==='name' ? d*a.name.localeCompare(b.name) : ((a.pct==null)-(b.pct==null)) || d*((a[k]??-1)-(b[k]??-1)));
+  return rows;
+}
+
+function table(){
+  const rows=filtered();
+  document.getElementById('count').textContent=`${fmt.format(rows.length)} of ${fmt.format(DB.sources.length)} sources`;
+  const col=(k,label,cls='')=>`<th class="${cls}" ${state.sort===k?`aria-sort="${state.dir<0?'descending':'ascending'}"`:''}><button data-k="${k}">${label}</button></th>`;
+  const body=rows.slice(0,state.shown).map(s=>`<tr>
+    <td><a class="name" href="#/source/${s.id}">${esc(s.name)}</a><span class="sub">${esc(s.publisher||'Publisher unknown')}${s.type==='conference'?' · Conference':''}</span></td>
+    <td class="hide-sm">${esc(DB.subfields[s.primary])}</td>
+    <td class="num">${fmt2.format(s.cit2y)}</td>
+    <td class="num">${s.pct==null?'<span title="Fewer than 100 items in the window, so not ranked">Not ranked</span>':`<span class="pct">${s.pct}<i><b style="width:${s.pct}%"></b></i></span>`}</td>
+    <td class="num hide-sm">${s.h??'–'}</td>
+    <td class="hide-sm">${s.oa?'<span class="tag">Open access</span>':''}${s.signals.length?`<span class="tag flag">${s.signals.length} signal${s.signals.length>1?'s':''}</span>`:''}</td>
+  </tr>`).join('');
+  document.getElementById('tbl').innerHTML = rows.length ? `<table>
+    <thead><tr>${col('name','Source')}<th class="hide-sm">Primary subfield</th>${col('cit2y','2-year citedness','num')}${col('pct','Subfield percentile','num')}${col('h','h-index','num hide-sm')}<th class="hide-sm">Notes</th></tr></thead>
+    <tbody>${body}</tbody></table>
+    ${rows.length>state.shown?`<p class="more"><button class="btn" id="more">Show 50 more</button></p>`:''}`
+    : `<div class="empty"><h2>No sources match</h2><p>Try a shorter name, an ISSN, or clear the filters.</p></div>`;
+  document.querySelectorAll('th button').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k; if(state.sort===k) state.dir*=-1; else {state.sort=k; state.dir=k==='name'?1:-1;} table();}));
+  const m=document.getElementById('more'); if(m) m.addEventListener('click',()=>{state.shown+=50; table();});
+}
+
+/* ---------- profile ---------- */
+function bars(series){
+  const W=560,H=220,pl=44,pr=44,pt=12,pb=26, n=series.length, bw=(W-pl-pr)/n;
+  const mw=Math.max(...series.map(p=>p.w),1), mc=Math.max(...series.map(p=>p.c),1);
+  const yW=v=>H-pb-(v/mw)*(H-pt-pb), yC=v=>H-pb-(v/mc)*(H-pt-pb);
+  let g=''; for(let i=0;i<=4;i++){const y=pt+i*(H-pt-pb)/4; g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#E6EBF1"/>`;}
+  const rects=series.map((p,i)=>`<rect x="${pl+i*bw+bw*.18}" y="${yW(p.w)}" width="${bw*.64}" height="${H-pb-yW(p.w)}" fill="#0E2240"><title>${p.y}: ${fmt.format(p.w)} items</title></rect>`).join('');
+  const line=series.map((p,i)=>`${i?'L':'M'}${(pl+i*bw+bw/2).toFixed(1)} ${yC(p.c).toFixed(1)}`).join(' ');
+  const dots=series.map((p,i)=>`<circle cx="${pl+i*bw+bw/2}" cy="${yC(p.c)}" r="3" fill="#1F5FD1"><title>${p.y}: ${fmt.format(p.c)} citations</title></circle>`).join('');
+  const xl=series.map((p,i)=>`<text x="${pl+i*bw+bw/2}" y="${H-8}" font-size="12" fill="#4A5A70" text-anchor="middle" font-family="Barlow Semi Condensed, Barlow, Arial, sans-serif">${String(p.y).slice(2)}</text>`).join('');
+  const ax=`<text x="${pl-6}" y="${pt+4}" font-size="12" fill="#0E2240" text-anchor="end" font-family="Barlow Semi Condensed, Barlow, Arial, sans-serif">${fmt.format(mw)}</text><text x="${W-pr+6}" y="${pt+4}" font-size="12" fill="#1F5FD1" font-family="Barlow Semi Condensed, Barlow, Arial, sans-serif">${fmt.format(mc)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Items published and citations received per year">${g}${rects}<path d="${line}" fill="none" stroke="#1F5FD1" stroke-width="2"/>${dots}${xl}${ax}</svg>`;
+}
+
+function renderProfile(id){
+  const s = DB && DB.byId[id];
+  if(!s){ app.innerHTML=`<div class="profile"><a class="back" href="#/">Back to all sources</a><div class="empty"><h2>Source not found</h2><p>This source is not in the current build. It may fall outside the scope rules described in the <a href="#/method">method</a>.</p></div></div>`; return; }
+  const mixTotal=Math.max(s.window_works,Object.values(s.mix).reduce((a,b)=>a+b,0));
+  const mix=Object.entries(s.mix).map(([k,v])=>`<li><span>${esc(DB.subfields[k])}</span><span class="v">${Math.max(1,Math.round(100*v/mixTotal))}%</span><span class="bar"><b style="width:${100*v/mixTotal}%"></b></span></li>`).join('');
+  const sigs=s.signals.length ? s.signals.map(g=>`<div class="sig"><strong>${SIG[g.k].t}</strong><span>${SIG[g.k].d(g.v)}</span></div>`).join('') : `<p class="none">No signals in this build.</p>`;
+  app.innerHTML=`<article class="profile">
+    <a class="back" href="#/">Back to all sources</a>
+    <h1>${esc(s.name)}</h1>
+    <p class="meta">${esc(s.publisher||'Publisher unknown')}${s.country?`, ${esc(s.country)}`:''} · ${s.type==='conference'?'Conference proceedings':'Journal'}${s.issn?` · ISSN ${esc(s.issn)}`:''}</p>
+    <dl class="figs">
+      <div><dt>2-year citedness</dt><dd>${fmt2.format(s.cit2y)}</dd></div>
+      <div><dt>Percentile in ${esc(DB.subfields[s.primary])}</dt><dd>${s.pct==null?'<span style="font-size:20px">Not ranked</span>':s.pct}</dd></div>
+      <div><dt>h-index</dt><dd>${s.h??'–'}</dd></div>
+      <div><dt>Items, ${DB.window[0]}–${DB.window[1]}</dt><dd>${fmt.format(s.window_works)}</dd></div>
+    </dl>
+    ${s.pct==null?`<p style="color:var(--muted);margin:-20px 0 32px">This source published fewer than 100 items in ${DB.window[0]}–${DB.window[1]}, so it is listed but not ranked. Averages over few items swing too much to compare.</p>`:''}
+    <div class="cols">
+      <div>
+        <h2>Output and citations, last ten years</h2>
+        <div class="chart">${bars(s.series)}
+          <div class="legend"><span style="--c:#0E2240">Items published</span><span style="--c:#1F5FD1">Citations received</span></div></div>
+        <section class="signals"><h2>Signals</h2>${sigs}</section>
+      </div>
+      <aside>
+        <h2>Where its items fall, ${DB.window[0]}–${DB.window[1]}</h2>
+        <ul class="mix">${mix}</ul>
+        <p style="color:var(--muted);font-size:14px">${Math.round(s.scope_share*100)}% of this source's items fall in Ohmetric's scope. The rest sit in subfields outside it, such as medicine or materials science.</p>
+        <dl class="facts">
+          <div><dt>Self-citation share</dt><dd>${s.sc?`${(s.sc[0]*100).toFixed(1)}%${s.sc[2]!=null?` <span style="color:var(--muted)">(subfield median ${(s.sc[2]*100).toFixed(1)}%)</span>`:''}`:(s.type==='journal'?'Not yet computed':'Not computed for conferences')}</dd></div>
+          <div><dt>Open access</dt><dd>${s.oa?'Yes':'No'}</dd></div>
+          <div><dt>Listed in DOAJ</dt><dd>${s.doaj?'Yes':'No'}</dd></div>
+          <div><dt>Article charge</dt><dd>${s.apc?`US$ ${fmt.format(s.apc)}`:'Not reported'}</dd></div>
+          <div><dt>Items, all years</dt><dd>${fmt.format(s.works_total||0)}</dd></div>
+          <div><dt>Citations, all years</dt><dd>${fmt.format(s.cites_total||0)}</dd></div>
+        </dl>
+        <p style="font-size:15px">${s.homepage?`<a href="${esc(s.homepage)}" rel="noopener">Source website</a> · `:''}<a href="https://openalex.org/sources/${esc(s.id)}" rel="noopener">Raw record in OpenAlex</a></p>
+      </aside>
+    </div>
+  </article>`;
+  document.title=`${s.name} — Ohmetric`;
+}
+
+/* ---------- method ---------- */
+function renderMethod(){
+  document.title='Method — Ohmetric';
+  const w = DB ? `${DB.window[0]}–${DB.window[1]}` : '2023–2025';
+  app.innerHTML=`<article class="prose">
+  <h1>Method</h1>
+  <p>Ohmetric is built to be checked. This page lists every rule used to select and score sources. If a rule changes, the build number changes with it.</p>
+  <h2>Data</h2>
+  <p>All data comes from <a href="https://openalex.org">OpenAlex</a>, an open catalogue of scholarly works released under CC0. Ohmetric adds no private data and buys none. ${DB?`This build (${esc(DB.version)}) was made on ${esc(DB.built)}.`:''}</p>
+  <h2>Scope</h2>
+  <p>Ohmetric covers ten OpenAlex subfields: Artificial Intelligence; Computer Networks and Communications; Computer Vision and Pattern Recognition; Hardware and Architecture; Information Systems; Signal Processing; Software; Biomedical Engineering; Control and Systems Engineering; and Electrical and Electronic Engineering.</p>
+  <h2>Who is included</h2>
+  <p>A journal or conference series is included when, in ${w}, it published at least 50 articles, reviews, preprints or conference papers in scope, and at least one third of everything it published in those years falls in scope. The one-third rule keeps interdisciplinary venues such as biomedical engineering journals, whose papers also spread into medical subfields, while leaving out general journals that only occasionally publish engineering work. Inclusion is automatic. There is no application and no fee, and no source can pay to be listed or to change its position.</p>
+  <h2>Measures</h2>
+  <ul>
+    <li><b>2-year citedness</b>: the average number of citations received in the past year by items published in the two years before. It is the OpenAlex <code>2yr_mean_citedness</code> value.</li>
+    <li><b>Subfield percentile</b>: the share of sources with the same primary subfield whose 2-year citedness is lower. Sources are compared only within their subfield, because citation habits differ a lot between, say, software engineering and biomedical engineering.</li>
+    <li><b>h-index</b>: the largest number h such that h items from the source have at least h citations each.</li>
+  </ul>
+  <p>Only sources with at least 100 items in ${w} receive a subfield percentile. Smaller sources are listed but not ranked, because an average over a few dozen papers can be driven by one highly cited article.</p>
+  <h2>Self-citation share</h2>
+  <p>For journals, Ohmetric takes the 20 most recent articles from 2024–2025 and counts how many of their references point back to the same journal. The share is shown next to the median for the journal's subfield. It is not a signal: leading journals in narrow fields, such as solid-state circuits or power electronics, cite themselves often for good reasons. The sample is small, so treat a single value as a rough estimate. Conferences are not measured yet.</p>
+  <p>Ohmetric does not assign quartiles or impact factors, and its numbers are not comparable with Journal Citation Reports or Scopus CiteScore.</p>
+  <h2>Signals</h2>
+  <p>Signals point to patterns worth a closer look. They are not verdicts, and a source with a signal is not accused of misconduct.</p>
+  <ul>
+    <li><b>Output spike</b>, journals only: last year's output is at least three times the average of the three years before, and at least 200 items. Conferences are left out because many meet every other year.</li>
+    <li><b>Very high output</b>: 5,000 or more items in one year.</li>
+  </ul>
+  <p>Planned next: a citation-level check that compares like with like, self-citation rate, citation concentration between pairs of sources, and reviewer turnaround where it is published.</p>
+  <h2>Corrections</h2>
+  <p>If a source's record looks wrong, the fix usually belongs in OpenAlex itself, and it will appear in the next Ohmetric build.</p>
+  </article>`;
+}
+
+/* ---------- about ---------- */
+function renderAbout(){
+  document.title='About — Ohmetric';
+  const n = DB ? fmt.format(DB.sources.length) : 'several thousand';
+  app.innerHTML=`<article class="prose">
+  <h1>About Ohmetric</h1>
+  <p>Ohmetric is an open citation index for electrical, electronic and computer engineering. It lists ${n} journals and conference proceedings in the field and measures how the work they publish is cited.</p>
+  <h2>What an index entry gives you</h2>
+  <p>Each source has a profile with its output and citations over ten years, its 2-year citedness and where that sits among sources in the same subfield, its h-index, how much of its work falls in the field, its open access status and article charge, and, for journals, an estimate of how often its articles cite the journal itself. Signals point out patterns worth a closer look, such as output that has tripled in a single year.</p>
+  <h2>How it differs from other indexes</h2>
+  <ul>
+    <li><b>Open.</b> The data comes from <a href="https://openalex.org">OpenAlex</a>, an open catalogue released under CC0, and every rule is published on the <a href="#/method">method</a> page. Anyone can rebuild the numbers.</li>
+    <li><b>No applications, no fees.</b> A source is included when it meets the scope rules, and for no other reason. No journal, publisher or conference can pay to be listed, to rise in a ranking or to have a signal removed.</li>
+    <li><b>Compared within a subfield.</b> Citation habits differ widely between, say, software engineering and biomedical engineering, so sources are ranked only against others in their own subfield.</li>
+    <li><b>Journals and conferences together.</b> Much of computer science and electronics is published at conferences. Ohmetric treats proceedings as sources in their own right.</li>
+  </ul>
+  <h2>What Ohmetric is not</h2>
+  <p>Ohmetric does not host or review articles, and it does not certify journals. Being listed is not an endorsement, and a signal is not an accusation. Its numbers are its own: they are not impact factors, quartiles or CiteScores, and they should not be read as such.</p>
+  <h2>Who runs it</h2>
+  <p>Ohmetric is an independent, non-commercial research project run by researchers in electrical, electronic and computer engineering. It is not affiliated with Clarivate, Elsevier, OpenAlex or any publisher. People involved in Ohmetric take no part in decisions about sources they edit or regularly publish in.</p>
+  <h2>Status</h2>
+  <p>Ohmetric is in an early public version${DB?` (build ${esc(DB.version)}, ${esc(DB.built)})`:''}. Coverage, measures and signals will change as the method is reviewed. If a record looks wrong, the fix usually belongs in OpenAlex itself, and it will appear in the next build.</p>
+  </article>`;
+}
+
+load();
+})();
+</script>
+</body>
+</html>
