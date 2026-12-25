@@ -19,6 +19,7 @@ from datetime import date
 
 API = "https://api.openalex.org"
 KEY = os.environ.get("OPENALEX_API_KEY", "")
+MAILTO = os.environ.get("OPENALEX_MAILTO", "")  # optional contact address, set by the maintainer
 
 # Scope: OpenAlex subfields (ASJC-based). Names are checked against the API.
 SCOPE = {
@@ -46,6 +47,8 @@ def get(path, params=None, tries=5):
     params = dict(params or {})
     if KEY:
         params["api_key"] = KEY
+    elif MAILTO:
+        params["mailto"] = MAILTO
     url = f"{API}/{path}?{urllib.parse.urlencode(params, safe=':|,*')}"
     for attempt in range(tries):
         try:

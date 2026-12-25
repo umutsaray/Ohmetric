@@ -28,18 +28,19 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: |
           if [ -z "$OPENALEX_API_KEY" ]; then
-            echo "::error::Add the OPENALEX_API_KEY secret in Settings > Secrets and variables > Actions."
-            exit 1
+            echo "::warning::No OPENALEX_API_KEY secret: running on the shared anonymous pool, which may be throttled."
           fi
 
       - name: Build the index from OpenAlex
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
         run: python3 -I pipeline/build_index.py
 
       - name: Self-citation for journals not yet measured
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
         run: python3 -I pipeline/selfcite.py --budget-floor 1000
 
       - name: Write the web data file

@@ -18,6 +18,7 @@ import urllib.request
 
 API = "https://api.openalex.org"
 KEY = os.environ.get("OPENALEX_API_KEY", "")
+MAILTO = os.environ.get("OPENALEX_MAILTO", "")  # optional contact address, set by the maintainer
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data", "journals.json")
 CACHE = os.path.join(HERE, "cache")
@@ -32,7 +33,11 @@ remaining = 10_000
 
 def get(path, params):
     global remaining
-    params = dict(params, api_key=KEY)
+    params = dict(params)
+    if KEY:
+        params["api_key"] = KEY
+    elif MAILTO:
+        params["mailto"] = MAILTO
     url = f"{API}/{path}?{urllib.parse.urlencode(params, safe=':|,')}"
     for attempt in range(5):
         try:
