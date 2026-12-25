@@ -35,7 +35,8 @@ SCOPE = {
     2208: "Electrical and Electronic Engineering",
 }
 
-YEARS = (2023, 2025)          # window for inclusion (last three complete years)
+_LAST = date.today().year - 1
+YEARS = (_LAST - 2, _LAST)     # window for inclusion: the last three complete years, rolling each January
 MIN_WORKS = 50                # in-scope works in the window
 MIN_RANKED = 100              # items in the window needed for a subfield percentile
 MIN_SHARE = 0.33              # share of a source's works that fall in scope (one third)
