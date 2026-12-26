@@ -2,7 +2,7 @@
 
 Ohmetric is an open citation index for electrical, electronic and computer engineering. It lists journals and conference proceedings in ten OpenAlex subfields and measures how their work is cited, using only open data and published rules.
 
-- Site: https://striking-darkcyan-llama-38.hostingersite.com (temporary address)
+- Site: https://ohmetric.org
 - Method: see the Method page on the site
 
 ## What is in this repository
