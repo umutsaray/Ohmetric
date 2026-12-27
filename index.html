@@ -177,7 +177,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <footer>
   <div class="wrap">
-    <span>Ohmetric is independent. The index is free to use, and always will be.</span>
+    <span>Ohmetric is independent. The index is free to use, and always will be.</span> <a href="/sources/">All sources</a>
     <span>Data: <a href="https://openalex.org">OpenAlex</a> (CC0). Ohmetric is not affiliated with Clarivate, Elsevier or OpenAlex.</span>
   </div>
 </footer>
@@ -397,7 +397,7 @@ function renderProfile(id){
         <img src="badge/ohmetric-badge.png" width="300" height="80" alt="Indexed in Ohmetric">
         <div class="actions">
           <label for="plink" class="note" style="margin:0">Link to this profile</label>
-          <input id="plink" readonly value="https://ohmetric.org/#/source/${esc(s.id)}">
+          <input id="plink" readonly value="https://ohmetric.org/source/${esc(s.id)}/">
           <div class="btns">
             <a class="btn" href="badge/ohmetric-badge.png" download="ohmetric-badge.png">Download badge</a>
             <button class="btn" type="button" data-copy="link">Copy link</button>
@@ -410,7 +410,7 @@ function renderProfile(id){
     </section>
   </article>`;
   document.title=`${s.name} — Ohmetric`;
-  const url=`https://ohmetric.org/#/source/${s.id}`;
+  const url=`https://ohmetric.org/source/${s.id}/`;
   const html=`<a href="${url}"><img src="https://ohmetric.org/badge/ohmetric-badge.png" width="150" height="40" alt="Indexed in Ohmetric"></a>`;
   app.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
     const t=b.dataset.copy==='link'?url:html, out=document.getElementById('copied');

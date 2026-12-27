@@ -59,11 +59,14 @@ jobs:
       - name: Write the web data file
         run: python3 -I pipeline/compact.py
 
+      - name: Static pages, sitemap and robots.txt
+        run: python3 -I pipeline/static_pages.py
+
       - name: Commit the new build
         run: |
           git config user.name "ohmetric-bot"
           git config user.email "ohmetric-bot@users.noreply.github.com"
-          git add data pipeline/cache
+          git add data pipeline/cache source sources sitemap.xml robots.txt
           if git diff --cached --quiet; then
             echo "No changes in this build."
           else

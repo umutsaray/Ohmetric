@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ohmetric.org/sitemap.xml
