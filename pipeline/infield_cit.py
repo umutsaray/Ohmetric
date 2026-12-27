@@ -34,7 +34,7 @@ import selfcite as sc  # noqa: E402  shared get(), load(), save() with credit tr
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data", "journals.json")
 CACHE = os.path.join(HERE, "cache", "infield.json")
-SCOPE = "1702|1705|1707|1708|1710|1711|1712|2204|2207|2208"
+SCOPE = "1702|1703|1705|1706|1707|1708|1709|1710|1711|1712|2204|2207|2208"
 TYPES = "article|review|preprint|conference-paper"
 Y = date.today().year - 1          # citing year: the last complete year
 PUB = (Y - 2, Y - 1)               # cited items: the two years before it
@@ -61,7 +61,7 @@ def fetch(sid):
             years.append(w["publication_year"])
             cites.append(c)
         cursor = d["meta"].get("next_cursor") if d["results"] else None
-    return {"y": Y, "pub": list(PUB), "years": years, "c": cites}
+    return {"y": Y, "scope": SCOPE, "pub": list(PUB), "years": years, "c": cites}
 
 
 def main():
@@ -69,7 +69,7 @@ def main():
     # ranked sources first (they matter for percentiles), smaller ones after
     order = sorted(rows, key=lambda r: (r["window_works"] < 100, -r["window_works"]))
     cache = sc.load(CACHE)
-    todo = [r["id"] for r in order if r["id"] not in cache or cache[r["id"]].get("y") != Y]
+    todo = [r["id"] for r in order if r["id"] not in cache or cache[r["id"]].get("y") != Y or cache[r["id"]].get("scope") != SCOPE]
     t0, done = time.time(), 0
     with ThreadPoolExecutor(max_workers=6) as ex:
         for k in range(0, len(todo), 24):

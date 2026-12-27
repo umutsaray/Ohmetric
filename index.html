@@ -504,7 +504,7 @@ async function runCheck(q){
     if(DB && DB.byId[sid]){ location.hash='#/source/'+sid; return; }
     // 3) evaluate the rules
     const [y0,y1]=DB?DB.window:[2023,2025];
-    const subs=DB?Object.keys(DB.subfields):['1702','1705','1707','1708','1710','1711','1712','2204','2207','2208'];
+    const subs=DB?Object.keys(DB.subfields):['1702','1703','1705','1706','1707','1708','1709','1710','1711','1712','2204','2207','2208'];
     const g=await oa(`/works?filter=primary_location.source.id:${sid},publication_year:${y0}-${y1},type:article|review|preprint|conference-paper&group_by=primary_topic.subfield.id`);
     const groups=(g&&g.group_by)||[];
     const inScope=groups.filter(x=>subs.includes(String(x.key).split('/').pop())).reduce((a,x)=>a+x.count,0);

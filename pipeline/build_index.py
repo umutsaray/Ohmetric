@@ -24,9 +24,12 @@ MAILTO = os.environ.get("OPENALEX_MAILTO", "")  # optional contact address, set 
 # Scope: OpenAlex subfields (ASJC-based). Names are checked against the API.
 SCOPE = {
     1702: "Artificial Intelligence",
+    1703: "Computational Theory and Mathematics",
     1705: "Computer Networks and Communications",
+    1706: "Computer Science Applications",
     1707: "Computer Vision and Pattern Recognition",
     1708: "Hardware and Architecture",
+    1709: "Human-Computer Interaction",
     1710: "Information Systems",
     1711: "Signal Processing",
     1712: "Software",
