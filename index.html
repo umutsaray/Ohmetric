@@ -71,8 +71,8 @@ td .sub{display:block;color:var(--muted);font-size:14px}
 .tag{display:inline-block;font-size:13px;line-height:1;padding:4px 6px;border:1px solid var(--rule);border-radius:2px;color:var(--muted);margin-right:4px;white-space:nowrap}
 .tag.flag{border-color:var(--flag);color:var(--flag)}
 .more{margin:16px 0 0}
-button.btn{font:inherit;font-weight:500;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);padding:8px 16px;border-radius:3px;cursor:pointer}
-button.btn:hover{background:var(--ink);color:var(--white)}
+button.btn,a.btn{display:inline-block;text-decoration:none;font:inherit;font-weight:500;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);padding:8px 16px;border-radius:3px;cursor:pointer}
+button.btn:hover,a.btn:hover{background:var(--ink);color:var(--white)}
 .empty{background:var(--white);border:1px dashed var(--rule);padding:32px;color:var(--muted)}
 .empty h2{color:var(--ink);font-weight:600;font-size:22px;margin:0 0 6px}
 
@@ -105,6 +105,14 @@ button.btn:hover{background:var(--ink);color:var(--white)}
 .facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--grid);padding:7px 0}
 .facts dt{color:var(--muted)}
 .facts dd{margin:0;text-align:right}
+.editors{margin:56px 0 0;padding:28px 0 0;border-top:1px solid var(--ink)}
+.editors .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.editors img{width:240px;height:auto;display:block}
+.editors .actions{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 280px}
+.editors input{font:inherit;font-size:14px;width:100%;max-width:560px;padding:8px 10px;border:1px solid var(--grid);background:#fff;color:var(--ink)}
+.editors .btns{display:flex;flex-wrap:wrap;gap:10px}
+.editors .note{color:var(--muted);font-size:14px;max-width:70ch}
+.editors .ok{color:var(--signal);font-size:14px;min-height:1.2em;margin:0}
 
 /* method */
 .prose{max-width:68ch;padding:40px 0 72px}
@@ -382,8 +390,33 @@ function renderProfile(id){
         <p style="font-size:15px">${s.homepage?`<a href="${esc(s.homepage)}" rel="noopener">Source website</a> · `:''}<a href="https://openalex.org/sources/${esc(s.id)}" rel="noopener">Raw record in OpenAlex</a></p>
       </aside>
     </div>
+    <section class="editors" aria-labelledby="ed-h">
+      <h2 id="ed-h">For editors: show this listing on your site</h2>
+      <p class="note">Add the badge to the page where you list your indexes and link it to this profile, so readers can check the listing themselves. On DergiPark, add Ohmetric as a new index, upload the badge as its logo and paste the link below.</p>
+      <div class="row">
+        <img src="badge/ohmetric-badge.png" width="300" height="80" alt="Indexed in Ohmetric">
+        <div class="actions">
+          <label for="plink" class="note" style="margin:0">Link to this profile</label>
+          <input id="plink" readonly value="https://ohmetric.org/#/source/${esc(s.id)}">
+          <div class="btns">
+            <a class="btn" href="badge/ohmetric-badge.png" download="ohmetric-badge.png">Download badge</a>
+            <button class="btn" type="button" data-copy="link">Copy link</button>
+            <button class="btn" type="button" data-copy="html">Copy HTML</button>
+          </div>
+          <p class="ok" id="copied" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="note">The badge says that this source is listed in Ohmetric. It is not an endorsement or a quality rating, so please don't add a rank or percentile to it: those change with every build. If the source leaves the index, this link will say so, and the badge should come down.</p>
+    </section>
   </article>`;
   document.title=`${s.name} — Ohmetric`;
+  const url=`https://ohmetric.org/#/source/${s.id}`;
+  const html=`<a href="${url}"><img src="https://ohmetric.org/badge/ohmetric-badge.png" width="150" height="40" alt="Indexed in Ohmetric"></a>`;
+  app.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+    const t=b.dataset.copy==='link'?url:html, out=document.getElementById('copied');
+    try{ await navigator.clipboard.writeText(t); out.textContent=b.dataset.copy==='link'?'Link copied.':'HTML copied.'; }
+    catch(e){ const i=document.getElementById('plink'); i.value=t; i.select(); out.textContent='Press Ctrl+C to copy.'; }
+  }));
 }
 
 /* ---------- method ---------- */
