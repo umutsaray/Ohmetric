@@ -177,7 +177,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <footer>
   <div class="wrap">
-    <span>Ohmetric is independent. The index is free to use, and always will be.</span> <a href="/sources/">All sources</a>
+    <span>Ohmetric is independent. The index is free to use, and always will be.</span> <a href="/sources/">All sources</a> <a href="#/cite">How to cite</a>
     <span>Data: <a href="https://openalex.org">OpenAlex</a> (CC0). Ohmetric is not affiliated with Clarivate, Elsevier or OpenAlex.</span>
   </div>
 </footer>
@@ -232,6 +232,7 @@ function route(){
   if(h.startsWith('source/')) renderProfile(h.slice(7));
   else if(h === 'method'){ document.querySelector('[data-nav=method]').setAttribute('aria-current','page'); renderMethod(); }
   else if(h === 'check' || h.startsWith('check/')){ document.querySelector('[data-nav=check]').setAttribute('aria-current','page'); renderCheck(decodeURIComponent(h.slice(6))); }
+  else if(h === 'cite') renderCite();
   else if(h === 'about'){ document.querySelector('[data-nav=about]').setAttribute('aria-current','page'); renderAbout(); }
   else { document.querySelector('[data-nav=home]').setAttribute('aria-current','page'); renderHome(); }
   window.scrollTo(0,0);
@@ -454,6 +455,34 @@ function renderMethod(){
   <p>Planned next: citations received from the source itself, citation concentration between pairs of sources, and reviewer turnaround where it is published.</p>
   <h2>Corrections</h2>
   <p>If a source's record looks wrong, the fix usually belongs in OpenAlex itself, and it will appear in the next Ohmetric build.</p>
+  <h2>Citing Ohmetric</h2>
+  <p>If you use Ohmetric data in your work, please cite it as shown on the <a href="#/cite">how to cite</a> page.</p>
+  </article>`;
+}
+
+function renderCite(){
+  document.title='How to cite — Ohmetric';
+  const v=DB?esc(DB.version):'', b=DB?esc(DB.built):'', m=DB?esc(DB.method):'', yr=DB?esc(String(DB.built).slice(0,4)):'2026';
+  const ref=`Saray, U. (${yr}). <i>Ohmetric: An open citation index for electrical, electronic and computer engineering</i>${DB?` (build ${v}, method ${m})`:''}. https://ohmetric.org`;
+  const bib=`@misc{ohmetric,
+  author       = {Saray, Umut},
+  title        = {Ohmetric: An Open Citation Index for Electrical,
+                  Electronic and Computer Engineering},
+  year         = {${yr}},
+  howpublished = {\\url{https://ohmetric.org}},
+  note         = {Build ${v}, method ${m}. Accessed ${b}}
+}`;
+  app.innerHTML=`<article class="prose">
+  <h1>How to cite</h1>
+  <p>Ohmetric is free to use, and its data is released under CC0, so you may reuse it without asking. If you use Ohmetric's numbers, rankings or data in a paper, report or thesis, we ask that you cite it. Citations are how a free, independent index shows that it is used, and they help keep it running.</p>
+  <h2>Reference</h2>
+  <p>${ref}</p>
+  <p>Give the build you used, because numbers change from one weekly build to the next. The current build is shown above and on the <a href="#/method">method</a> page. To refer to one source, add its profile address, such as <code>https://ohmetric.org/source/S…/</code>.</p>
+  <h2>BibTeX</h2>
+  <pre style="overflow-x:auto;padding:16px;border:1px solid var(--line,#ddd);font-size:13px;line-height:1.5"><code style="border:0;padding:0;background:none;display:block;white-space:pre">${esc(bib)}</code></pre>
+  <p>A paper describing the method is in preparation. Once it is public, this page will give its reference, and we will ask you to cite the paper as well.</p>
+  <h2>Cite OpenAlex too</h2>
+  <p>All of Ohmetric's data comes from <a href="https://openalex.org">OpenAlex</a>. Please also cite: Priem, J., Piwowar, H., &amp; Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts. <i>arXiv</i>, 2205.01833.</p>
   </article>`;
 }
 

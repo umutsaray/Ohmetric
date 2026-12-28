@@ -1,6 +1,6 @@
 # Ohmetric
 
-Ohmetric is an open citation index for electrical, electronic and computer engineering. It lists journals and conference proceedings in ten OpenAlex subfields and measures how their work is cited, using only open data and published rules.
+Ohmetric is an open citation index for electrical, electronic and computer engineering. It lists journals and conference proceedings in thirteen OpenAlex subfields and measures how their work is cited, using only open data and published rules.
 
 - Site: https://ohmetric.org
 - Method: see the Method page on the site
@@ -30,6 +30,14 @@ python3 pipeline/compact.py
 A full build uses about 1,200 of the 10,000 daily credits that a free OpenAlex key gives. The self-citation step stops on its own when the budget runs low and picks up where it left off on the next run.
 
 A key is required: OpenAlex refuses to page past the first page of results without one. For the weekly workflow, add the key as a repository secret named `OPENALEX_API_KEY`, and optionally a contact address as a repository variable named `OPENALEX_MAILTO`. Never commit the key.
+
+## How to cite
+
+If you use Ohmetric data in a paper, report or thesis, please cite it and give the build you used:
+
+> Saray, U. (2026). *Ohmetric: An open citation index for electrical, electronic and computer engineering* (build 2026-12-28, method 0.5). https://ohmetric.org
+
+GitHub's "Cite this repository" button gives the same reference from `CITATION.cff`, and [ohmetric.org/#/cite](https://ohmetric.org/#/cite) has BibTeX. Please also cite OpenAlex (Priem, Piwowar and Orr, 2022, arXiv:2205.01833). A methods paper is in preparation; its reference will be added here once it is public.
 
 ## Licences
 
