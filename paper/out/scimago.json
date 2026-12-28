@@ -1,0 +1,138 @@
+{
+ "journals_matched": 1358,
+ "ranked_with_values": 1181,
+ "plain_vs_c2": {
+  "rho": 0.9161933269974694,
+  "ci": [
+   0.9003487406850262,
+   0.9278682869290885
+  ],
+  "tau": 0.7568934046004735
+ },
+ "plain_vs_sjr": {
+  "rho": 0.8365098644969032,
+  "ci": [
+   0.8145219483454679,
+   0.8532890223420342
+  ],
+  "tau": 0.6452215321506972
+ },
+ "score_vs_c2": {
+  "rho": 0.8854964293151163,
+  "ci": [
+   0.8677966009962795,
+   0.8989854840183302
+  ],
+  "tau": 0.713357182353702
+ },
+ "score_vs_sjr": {
+  "rho": 0.8412777505267066,
+  "ci": [
+   0.8200466614168784,
+   0.85718962502733
+  ],
+  "tau": 0.6490497842663088
+ },
+ "sourcewide_vs_c2": 0.9150592168080522,
+ "by_subfield": [
+  {
+   "subfield": "Electrical and Electronic Engineering",
+   "n": 415,
+   "rho_sjr": 0.9159074967498809,
+   "rho_c2": 0.9498633192754601,
+   "top10": 0.7857142857142857,
+   "top25": 0.8173076923076923
+  },
+  {
+   "subfield": "Artificial Intelligence",
+   "n": 188,
+   "rho_sjr": 0.7978748525270013,
+   "rho_c2": 0.8470535276185708,
+   "top10": 0.47368421052631576,
+   "top25": 0.5531914893617021
+  },
+  {
+   "subfield": "Control and Systems Engineering",
+   "n": 138,
+   "rho_sjr": 0.831578502758526,
+   "rho_c2": 0.9227694808895385,
+   "top10": 0.6428571428571429,
+   "top25": 0.7058823529411765
+  },
+  {
+   "subfield": "Computer Vision and Pattern Recognition",
+   "n": 123,
+   "rho_sjr": 0.8716262842293832,
+   "rho_c2": 0.8850760033691788,
+   "top10": 0.75,
+   "top25": 0.8064516129032258
+  },
+  {
+   "subfield": "Computer Networks and Communications",
+   "n": 82,
+   "rho_sjr": 0.7254392983079194,
+   "rho_c2": 0.8001610816118778,
+   "top10": 0.125,
+   "top25": 0.45
+  },
+  {
+   "subfield": "Information Systems",
+   "n": 65,
+   "rho_sjr": 0.8385218047420833,
+   "rho_c2": 0.9023526716900515,
+   "top10": 0.6666666666666666,
+   "top25": 0.625
+  },
+  {
+   "subfield": "Computational Theory and Mathematics",
+   "n": 62,
+   "rho_sjr": 0.7945402133681487,
+   "rho_c2": 0.7520116860980839,
+   "top10": 0.6666666666666666,
+   "top25": 0.75
+  },
+  {
+   "subfield": "Biomedical Engineering",
+   "n": 61,
+   "rho_sjr": 0.8937689226953512,
+   "rho_c2": 0.9368695216123483,
+   "top10": 0.8333333333333334,
+   "top25": 0.8
+  }
+ ],
+ "quartiles": {
+  "ohmetric_Q1": [
+   330,
+   56,
+   11,
+   1
+  ],
+  "ohmetric_Q2": [
+   125,
+   175,
+   48,
+   10
+  ],
+  "ohmetric_Q3": [
+   24,
+   78,
+   133,
+   55
+  ],
+  "ohmetric_Q4": [
+   5,
+   16,
+   48,
+   63
+  ]
+ },
+ "gap_ten": {
+  "scimago": 1170,
+  "missing": 573
+ },
+ "gap_thirteen": {
+  "scimago": 1516,
+  "missing": 819
+ },
+ "figure_points": 1178
+}

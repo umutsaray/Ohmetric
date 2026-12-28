@@ -24,6 +24,7 @@ import random
 import sys
 
 import numpy as np
+from scipy.stats import spearmanr
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import selfcite as sc  # noqa: E402
@@ -66,8 +67,11 @@ def link_share(arts, selfset):
 
 
 def spearman(x, y):
-    rx = np.argsort(np.argsort(x)); ry = np.argsort(np.argsort(y))
-    return float(np.corrcoef(rx, ry)[0, 1])
+    """Spearman's rho with average ranks for ties (scipy); nan if either side is constant."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    if np.all(x == x[0]) or np.all(y == y[0]):
+        return float("nan")
+    return float(spearmanr(x, y).statistic)
 
 
 def summarise(est, full_v, rng):
@@ -100,12 +104,12 @@ def main():
     out["newest_20"] = summarise(newest, full_v, rng)
     for k in (20, 30, 50, 100):
         draws = [np.array([share(rnd.sample(A, min(k, len(A))), S) for _, A, S in J]) for _ in range(DRAWS)]
-        per = [summarise(e, full_v, np.random.default_rng(SEED + i)) for i, e in enumerate(draws[:50])]
+        errs = [e - full_v for e in draws]  # all draws, the same ones used for rho
         out[f"random_{k}"] = {
-            "rho_median": float(np.median([spearman(full_v, e) for e in draws])),
-            "rho_draw_range": [float(np.percentile([spearman(full_v, e) for e in draws], q)) for q in (2.5, 97.5)],
-            "mae_pts": float(np.median([p["mae_pts"] for p in per])),
-            "p90_abs_err_pts": float(np.median([p["p90_abs_err_pts"] for p in per])),
+            "rho_median": float(np.nanmedian([spearman(full_v, e) for e in draws])),
+            "rho_draw_range": [float(np.nanpercentile([spearman(full_v, e) for e in draws], q)) for q in (2.5, 97.5)],
+            "mae_pts": float(np.median([np.median(np.abs(d)) for d in errs]) * 100),
+            "p90_abs_err_pts": float(np.median([np.percentile(np.abs(d), 90) for d in errs]) * 100),
             "journals_with_fewer_articles": int(sum(1 for _, A, _ in J if len(A) <= k)),
         }
         if k == 50:

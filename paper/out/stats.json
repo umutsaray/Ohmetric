@@ -1,0 +1,179 @@
+{
+ "sources": 4997,
+ "journals": 2248,
+ "conferences": 2749,
+ "ranked": 4096,
+ "publishers": 694,
+ "countries": 68,
+ "items_all": 2397339,
+ "items_in": 1488805,
+ "oa_journals": 1029,
+ "doaj_journals": 470,
+ "top_publishers": [
+  [
+   "IEEE",
+   189
+  ],
+  [
+   "Elsevier BV",
+   182
+  ],
+  [
+   "Springer Science+Business Media",
+   167
+  ],
+  [
+   "Wiley",
+   56
+  ]
+ ],
+ "table2": [
+  {
+   "subfield": "Electrical and Electronic Engineering",
+   "sources": 1733,
+   "journals": 659,
+   "conferences": 1074,
+   "median_citedness": 1.24,
+   "oa_pct": 47.6,
+   "median_self_pct": 2.4
+  },
+  {
+   "subfield": "Artificial Intelligence",
+   "sources": 907,
+   "journals": 361,
+   "conferences": 546,
+   "median_citedness": 2.13,
+   "oa_pct": 43.2,
+   "median_self_pct": 1.4
+  },
+  {
+   "subfield": "Information Systems",
+   "sources": 629,
+   "journals": 428,
+   "conferences": 201,
+   "median_citedness": 1.97,
+   "oa_pct": 60.5,
+   "median_self_pct": 1.2
+  },
+  {
+   "subfield": "Computer Vision and Pattern Recognition",
+   "sources": 588,
+   "journals": 190,
+   "conferences": 398,
+   "median_citedness": 1.48,
+   "oa_pct": 42.1,
+   "median_self_pct": 1.5
+  },
+  {
+   "subfield": "Control and Systems Engineering",
+   "sources": 366,
+   "journals": 187,
+   "conferences": 179,
+   "median_citedness": 1.44,
+   "oa_pct": 33.7,
+   "median_self_pct": 3.4
+  },
+  {
+   "subfield": "Computer Networks and Communications",
+   "sources": 302,
+   "journals": 142,
+   "conferences": 160,
+   "median_citedness": 2.42,
+   "oa_pct": 33.8,
+   "median_self_pct": 1.9
+  },
+  {
+   "subfield": "Biomedical Engineering",
+   "sources": 97,
+   "journals": 66,
+   "conferences": 31,
+   "median_citedness": 2.98,
+   "oa_pct": 33.3,
+   "median_self_pct": 2.6
+  },
+  {
+   "subfield": "Computational Theory and Mathematics",
+   "sources": 90,
+   "journals": 81,
+   "conferences": 9,
+   "median_citedness": 1.8,
+   "oa_pct": 24.7,
+   "median_self_pct": 3.9
+  },
+  {
+   "subfield": "Software",
+   "sources": 90,
+   "journals": 74,
+   "conferences": 16,
+   "median_citedness": 1.67,
+   "oa_pct": 63.5,
+   "median_self_pct": 1.5
+  },
+  {
+   "subfield": "Hardware and Architecture",
+   "sources": 82,
+   "journals": 21,
+   "conferences": 61,
+   "median_citedness": 3.29,
+   "oa_pct": 19.0,
+   "median_self_pct": 2.5
+  },
+  {
+   "subfield": "Human-Computer Interaction",
+   "sources": 49,
+   "journals": 16,
+   "conferences": 33,
+   "median_citedness": 2.79,
+   "oa_pct": 50.0,
+   "median_self_pct": 1.8
+  },
+  {
+   "subfield": "Computer Science Applications",
+   "sources": 41,
+   "journals": 17,
+   "conferences": 24,
+   "median_citedness": 2.06,
+   "oa_pct": 35.3,
+   "median_self_pct": 3.7
+  },
+  {
+   "subfield": "Signal Processing",
+   "sources": 23,
+   "journals": 6,
+   "conferences": 17,
+   "median_citedness": 2.23,
+   "oa_pct": 33.3,
+   "median_self_pct": 2.6
+  }
+ ],
+ "citedness_journals_vs_conferences": {
+  "median_j": 2.614,
+  "median_c": 1.338,
+  "n_j": 1889,
+  "n_c": 2207,
+  "p": 3.1067134140457475e-69
+ },
+ "rho_infield_vs_sourcewide": 0.9879798731062016,
+ "rho_score_vs_infield": 0.8283840235339156,
+ "rho_score_vs_h": 0.6246450452744334,
+ "plain_to_score_shift": {
+  "median_abs": 2.7592592592592595,
+  "ge10": 900,
+  "ge25": 137,
+  "median_abs_journals": 0.9587628865979383,
+  "median_abs_conferences": 7.333333333333336
+ },
+ "median_score": {
+  "journal": 0.449,
+  "conference": 0.524
+ },
+ "signals": {
+  "spike_journals": 49,
+  "spike_median": 4.8,
+  "spike_max": 35.9,
+  "spike_oa": 29,
+  "very_high_output": 11
+ },
+ "share_third_to_half": 985,
+ "primary_below_half": 2843
+}

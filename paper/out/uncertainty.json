@@ -1,0 +1,51 @@
+{
+ "bands": [
+  {
+   "from": 30,
+   "to": 50,
+   "sources": 538,
+   "median": 25.5,
+   "p90": 52
+  },
+  {
+   "from": 50,
+   "to": 100,
+   "sources": 1475,
+   "median": 23,
+   "p90": 45
+  },
+  {
+   "from": 100,
+   "to": 300,
+   "sources": 1457,
+   "median": 18,
+   "p90": 34
+  },
+  {
+   "from": 300,
+   "to": 1000,
+   "sources": 482,
+   "median": 10.0,
+   "p90": 20
+  },
+  {
+   "from": 1000,
+   "to": 1000000000,
+   "sources": 144,
+   "median": 3.0,
+   "p90": 9
+  }
+ ],
+ "median_width": 18.0,
+ "groups": 26,
+ "groups_lt20": 7,
+ "groups_lt10": 2,
+ "sources_in_lt10": 13,
+ "joint": {
+  "draws": 300,
+  "median_width_joint": 18.653846153846153,
+  "median_width_published": 18.0,
+  "rho_widths": 0.9857559638629717,
+  "published_inside_joint": 0.989501953125
+ }
+}

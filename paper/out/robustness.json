@@ -1,0 +1,280 @@
+{
+ "candidates": 13088,
+ "coverage": [
+  {
+   "min": 25,
+   "share": "20%",
+   "sources": 8457,
+   "journals": 4646,
+   "tr_journals": 48
+  },
+  {
+   "min": 25,
+   "share": "25%",
+   "sources": 7855,
+   "journals": 4141,
+   "tr_journals": 33
+  },
+  {
+   "min": 25,
+   "share": "1/3",
+   "sources": 7025,
+   "journals": 3486,
+   "tr_journals": 20
+  },
+  {
+   "min": 25,
+   "share": "40%",
+   "sources": 6440,
+   "journals": 3077,
+   "tr_journals": 17
+  },
+  {
+   "min": 25,
+   "share": "50%",
+   "sources": 5482,
+   "journals": 2511,
+   "tr_journals": 14
+  },
+  {
+   "min": 25,
+   "share": "60%",
+   "sources": 3880,
+   "journals": 1735,
+   "tr_journals": 11
+  },
+  {
+   "min": 25,
+   "share": "75%",
+   "sources": 1657,
+   "journals": 702,
+   "tr_journals": 1
+  },
+  {
+   "min": 50,
+   "share": "20%",
+   "sources": 5788,
+   "journals": 2897,
+   "tr_journals": 25
+  },
+  {
+   "min": 50,
+   "share": "25%",
+   "sources": 5463,
+   "journals": 2622,
+   "tr_journals": 13
+  },
+  {
+   "min": 50,
+   "share": "1/3",
+   "sources": 4997,
+   "journals": 2248,
+   "tr_journals": 8
+  },
+  {
+   "min": 50,
+   "share": "40%",
+   "sources": 4633,
+   "journals": 1980,
+   "tr_journals": 7
+  },
+  {
+   "min": 50,
+   "share": "50%",
+   "sources": 4012,
+   "journals": 1628,
+   "tr_journals": 6
+  },
+  {
+   "min": 50,
+   "share": "60%",
+   "sources": 2911,
+   "journals": 1180,
+   "tr_journals": 6
+  },
+  {
+   "min": 50,
+   "share": "75%",
+   "sources": 1297,
+   "journals": 539,
+   "tr_journals": 1
+  },
+  {
+   "min": 100,
+   "share": "20%",
+   "sources": 3580,
+   "journals": 1710,
+   "tr_journals": 13
+  },
+  {
+   "min": 100,
+   "share": "25%",
+   "sources": 3408,
+   "journals": 1556,
+   "tr_journals": 8
+  },
+  {
+   "min": 100,
+   "share": "1/3",
+   "sources": 3158,
+   "journals": 1348,
+   "tr_journals": 6
+  },
+  {
+   "min": 100,
+   "share": "40%",
+   "sources": 2949,
+   "journals": 1192,
+   "tr_journals": 5
+  },
+  {
+   "min": 100,
+   "share": "50%",
+   "sources": 2612,
+   "journals": 988,
+   "tr_journals": 4
+  },
+  {
+   "min": 100,
+   "share": "60%",
+   "sources": 1961,
+   "journals": 752,
+   "tr_journals": 4
+  },
+  {
+   "min": 100,
+   "share": "75%",
+   "sources": 925,
+   "journals": 369,
+   "tr_journals": 1
+  },
+  {
+   "min": 200,
+   "share": "20%",
+   "sources": 1852,
+   "journals": 944,
+   "tr_journals": 3
+  },
+  {
+   "min": 200,
+   "share": "25%",
+   "sources": 1765,
+   "journals": 864,
+   "tr_journals": 2
+  },
+  {
+   "min": 200,
+   "share": "1/3",
+   "sources": 1642,
+   "journals": 754,
+   "tr_journals": 2
+  },
+  {
+   "min": 200,
+   "share": "40%",
+   "sources": 1533,
+   "journals": 670,
+   "tr_journals": 1
+  },
+  {
+   "min": 200,
+   "share": "50%",
+   "sources": 1387,
+   "journals": 565,
+   "tr_journals": 1
+  },
+  {
+   "min": 200,
+   "share": "60%",
+   "sources": 1093,
+   "journals": 449,
+   "tr_journals": 1
+  },
+  {
+   "min": 200,
+   "share": "75%",
+   "sources": 561,
+   "journals": 241,
+   "tr_journals": 0
+  }
+ ],
+ "stability": [
+  {
+   "min": 50,
+   "share": "40%",
+   "ranked": 3760,
+   "rho": 0.9992055192308071,
+   "median_abs_shift": 0.547619047619051,
+   "p90_abs_shift": 1.5614035087719316
+  },
+  {
+   "min": 50,
+   "share": "50%",
+   "ranked": 3194,
+   "rho": 0.99680411909071,
+   "median_abs_shift": 1.733860342555996,
+   "p90_abs_shift": 4.0174531155474895
+  },
+  {
+   "min": 50,
+   "share": "60%",
+   "ranked": 2284,
+   "rho": 0.9892056664721179,
+   "median_abs_shift": 3.5976331360946716,
+   "p90_abs_shift": 7.231372549019612
+  },
+  {
+   "min": 50,
+   "share": "75%",
+   "ranked": 1016,
+   "rho": 0.9536956463992983,
+   "median_abs_shift": 10.469120485249517,
+   "p90_abs_shift": 21.905270331667424
+  },
+  {
+   "min": 100,
+   "share": "1/3",
+   "ranked": 3027,
+   "rho": 0.9961289363819494,
+   "median_abs_shift": 2.1304347826086953,
+   "p90_abs_shift": 7.162376237623764
+  },
+  {
+   "min": 200,
+   "share": "1/3",
+   "ranked": 1620,
+   "rho": 0.966347965157328,
+   "median_abs_shift": 5.599999999999997,
+   "p90_abs_shift": 17.844846642718984
+  },
+  {
+   "min_infield_items": 50,
+   "ranked": 3558,
+   "rho": 0.9983799086520038,
+   "median_abs_shift": 0.6375568963692204
+  },
+  {
+   "min_infield_items": 100,
+   "ranked": 2083,
+   "rho": 0.9824231005195041,
+   "median_abs_shift": 2.8709055876685934
+  }
+ ],
+ "review_normalisation": {
+  "review_share_of_items": 0.008365866664382373,
+  "rho": 0.9984249277216573,
+  "ge10": 21,
+  "review_heavy_sources": 21,
+  "review_heavy_median_shift": -6.3548387096774235
+ },
+ "plain_to_score": {
+  "median_abs": 2.7592592592592595,
+  "ge10": 900,
+  "ge25": 137
+ },
+ "conference_spikes": 78,
+ "iqr_outliers": {
+  "sources": 188,
+  "conferences": 33
+ }
+}

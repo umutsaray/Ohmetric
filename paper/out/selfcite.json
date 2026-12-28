@@ -1,0 +1,58 @@
+{
+ "journals": 2073,
+ "median_pct": 1.9138755980861244,
+ "p90_pct": 6.880038466371976,
+ "p95_pct": 9.572757318188422,
+ "max_pct": 32.86264441591784,
+ "median_distinct_works": 1289,
+ "top10": [
+  [
+   "IEEE Transactions on Applied Superconductivity",
+   32.9
+  ],
+  [
+   "Informatics in school",
+   31.9
+  ],
+  [
+   "IEEE Journal of Solid-State Circuits",
+   30.7
+  ],
+  [
+   "IEEE Transactions on Power Electronics",
+   30.0
+  ],
+  [
+   "IEEE Transactions on Antennas and Propagation",
+   28.7
+  ],
+  [
+   "LAST MILE Russia",
+   26.7
+  ],
+  [
+   "IEEE Transactions on Power Systems",
+   25.3
+  ],
+  [
+   "IEEE Transactions on Dielectrics and Electrical Insulation",
+   23.6
+  ],
+  [
+   "IEEE Transactions on Information Theory",
+   22.6
+  ],
+  [
+   "IEEE Transactions on Nuclear Science",
+   22.5
+  ]
+ ],
+ "rho_h": 0.44981477542161696,
+ "rho_total_works": 0.4688402194795788,
+ "partial_h_given_size": 0.17202375438926534,
+ "partial_ci": [
+  0.1222607922733994,
+  0.21703439087330295
+ ],
+ "partial_h_given_size_and_citedness": 0.09859097850883522
+}
