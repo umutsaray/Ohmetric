@@ -33,9 +33,17 @@ def main():
     inf = json.load(open(INF))
     rng = np.random.default_rng(SEED)
     groups = defaultdict(list)
+    y_cite = d["window"][1]
+    scope = "|".join(str(k) for k in sorted(int(k) for k in d["subfields"]))
     for r in d["sources"]:
         v = inf.get(r["id"])
-        c = np.array(v["c"] if v else [], dtype=float)
+        # use cached citations only if they belong to this citing year and this scope
+        if v and v.get("y") == y_cite and v.get("scope", scope) == scope:
+            c = np.array(v["c"], dtype=float)
+            r["infield_status"] = "complete" if c.size else "no_items"
+        else:
+            c = np.array([], dtype=float)
+            r["infield_status"] = "pending"
         r["n_in"] = int(c.size)
         r["cit2y_in"] = round(float(c.mean()), 3) if c.size else None
         r["ci"] = None

@@ -366,7 +366,7 @@ function renderProfile(id){
       <div><dt>h-index</dt><dd>${s.h??'–'}</dd></div>
       <div><dt>Items, ${DB.window[0]}–${DB.window[1]}</dt><dd>${fmt.format(s.window_works)}</dd></div>
     </dl>
-    ${s.pct==null?`<p style="color:var(--muted);margin:-20px 0 32px">This source is listed but not ranked: it needs at least 100 items in ${DB.window[0]}–${DB.window[1]} and at least 30 in-field items in ${DB.window[0]}–${DB.window[1]-1} (it has ${fmt.format(s.window_works)} and ${fmt.format(s.n_in)}). Averages over few items swing too much to compare.</p>`
+    ${s.pct==null&&s.ist==='pending'?`<p style="color:var(--muted);margin:-20px 0 32px">In-field citations for this source have not been collected for the current window yet. They are added at the next weekly build, and the source is not ranked until then.</p>`:s.pct==null?`<p style="color:var(--muted);margin:-20px 0 32px">This source is listed but not ranked: it needs at least 100 items in ${DB.window[0]}–${DB.window[1]} and at least 30 in-field items in ${DB.window[0]}–${DB.window[1]-1} (it has ${fmt.format(s.window_works)} and ${fmt.format(s.n_in)}). Averages over few items swing too much to compare.</p>`
       :`<p style="color:var(--muted);margin:-20px 0 32px">Compared with ${s.peers} ${s.type==='conference'?'conference series':'journals'} in the same subfield. Given how much a mean over ${fmt.format(s.n_in)} items can vary, ${s.pct_lo===s.pct_hi?`the percentile is stable at ${s.pct}.`:`the percentile likely lies between ${s.pct_lo} and ${s.pct_hi}.`} Across all its items, including those outside the field, OpenAlex gives a 2-year citedness of ${fmt2.format(s.cit2y)}.</p>`}
     <div class="cols">
       <div>
@@ -380,7 +380,7 @@ function renderProfile(id){
         <ul class="mix">${mix}</ul>
         <p style="color:var(--muted);font-size:14px">${Math.round(s.scope_share*100)}% of this source's items fall in Ohmetric's scope. The rest sit in subfields outside it, such as medicine or materials science.</p>
         <dl class="facts">
-          <div><dt>Cited works from the journal itself</dt><dd>${s.sc?`${(s.sc[0]*100).toFixed(1)}%${s.sc[2]!=null?` <span style="color:var(--muted)">(subfield median ${(s.sc[2]*100).toFixed(1)}%)</span>`:''}`:(s.type==='journal'?'Not yet computed':'Not computed for conferences')}</dd></div>
+          <div><dt>Cited works from the journal itself</dt><dd>${s.sc?`${(s.sc[0]*100).toFixed(1)}%${s.sc[2]!=null?` <span style="color:var(--muted)">(subfield median ${(s.sc[2]*100).toFixed(1)}%${s.sc[3]&&s.sc[3][1]<DB.window[1]?`; sample from ${s.sc[3][0]}–${s.sc[3][1]}, update pending`:''})</span>`:''}`:(s.type==='journal'?'Not yet computed':'Not computed for conferences')}</dd></div>
           <div><dt>Open access</dt><dd>${s.oa?'Yes':'No'}</dd></div>
           <div><dt>Listed in DOAJ</dt><dd>${s.doaj?'Yes':'No'}</dd></div>
           <div><dt>Article charge</dt><dd>${s.apc?`US$ ${fmt.format(s.apc)}`:'Not reported'}</dd></div>

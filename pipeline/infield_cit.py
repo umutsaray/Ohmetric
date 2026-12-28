@@ -61,7 +61,7 @@ def fetch(sid):
             years.append(w["publication_year"])
             cites.append(c)
         cursor = d["meta"].get("next_cursor") if d["results"] else None
-    return {"y": Y, "scope": SCOPE, "pub": list(PUB), "years": years, "c": cites}
+    return {"y": Y, "scope": SCOPE, "pub": list(PUB), "years": years, "c": cites, "fetched": date.today().isoformat()}
 
 
 def main():

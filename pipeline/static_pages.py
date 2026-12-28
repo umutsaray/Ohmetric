@@ -49,7 +49,9 @@ def page(s):
     sub = SUB[s["primary"]]
     url = f"{SITE}/source/{sid}/"
     peers = "conference series" if s["type"] == "conference" else "journals"
-    if s["pct"] is None:
+    if s["pct"] is None and s.get("infield_status") == "pending":
+        rank = "In-field citations for the current window have not been collected yet; the source is ranked after the next weekly build."
+    elif s["pct"] is None:
         rank = (f"Listed but not ranked: ranking needs at least 100 items in {W0}–{W1} and at least 30 in-field items "
                 f"in {W0}–{W1 - 1} (this source has {s['window_works']:,} and {s['n_in']:,}).")
     else:

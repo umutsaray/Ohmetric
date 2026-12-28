@@ -3,7 +3,7 @@ Ohmetric: journal self-citation share (v0, sampled) and ISSN enrichment.
 
 Self-citation share = of the references made by a journal's most recent
 articles, the share that point to the same journal. Computed from
-a seeded random sample of 50 articles published in 2024-2025 (method 0.4;
+a seeded random sample of 50 articles published in the last two complete years (method 0.4;
 validated against full reference lists in selfcite_validation.py). Results are cached in pipeline/cache/ so a
 run can stop when the daily OpenAlex budget runs low and resume later.
 
@@ -28,6 +28,9 @@ ISSN_CACHE = os.path.join(CACHE, "issns.json")
 SAMPLE = 50
 SEED = 20261227
 METHOD = "r50"
+from datetime import date as _date
+YEARS = (_date.today().year - 2, _date.today().year - 1)  # last two complete years; moves each January
+TODAY = _date.today().isoformat()
 MIN_REFS = 100
 FLOOR = int(sys.argv[sys.argv.index("--budget-floor") + 1]) if "--budget-floor" in sys.argv else 400
 
@@ -88,19 +91,24 @@ def enrich_issns(ids):
 
 
 def self_share(sid):
-    d = get("works", {"filter": f"primary_location.source.id:{sid},publication_year:2024-2025,type:article",
+    d = get("works", {"filter": f"primary_location.source.id:{sid},publication_year:{YEARS[0]}-{YEARS[1]},type:article",
                       "sample": SAMPLE, "seed": SEED, "per_page": SAMPLE,
                       "select": "id,referenced_works"})
     refs = sorted({r.rsplit("/", 1)[-1] for w in d["results"] for r in (w.get("referenced_works") or [])})
     if len(refs) < MIN_REFS:
-        return {"n": len(refs), "works": len(d["results"]), "self": None, "m": METHOD}
+        return {"n": len(refs), "works": len(d["results"]), "self": None, "m": METHOD, "years": list(YEARS), "fetched": TODAY}
     hits = 0
     for k in range(0, len(refs), 100):
         chunk = refs[k:k + 100]
         c = get("works", {"filter": f"openalex_id:{'|'.join(chunk)},primary_location.source.id:{sid}",
                           "per_page": 1, "select": "id"})
         hits += c["meta"]["count"]
-    return {"n": len(refs), "works": len(d["results"]), "self": hits, "m": METHOD}
+    return {"n": len(refs), "works": len(d["results"]), "self": hits, "m": METHOD, "years": list(YEARS), "fetched": TODAY}
+
+
+def current(v):
+    """A cached estimate counts only if it used this method and this sampling window."""
+    return bool(v) and v.get("m") == METHOD and tuple(v.get("years") or (2024, 2025)) == YEARS
 
 
 def safe_share(sid):
@@ -123,7 +131,7 @@ def main():
     order = spike + rest
 
     cache = load(SC_CACHE)
-    todo = [r["id"] for r in order if cache.get(r["id"], {}).get("m") != METHOD]
+    todo = [r["id"] for r in order if not current(cache.get(r["id"]))]
     done = 0
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=6) as ex:

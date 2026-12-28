@@ -29,11 +29,12 @@ for s in d["sources"]:
     r.append([p["c"] for p in s["series"]])
     r.append([[g["k"], g["v"]] for g in s["signals"]])
     v = sc.get(s["id"])
-    r.append(None if not v or v.get("self") is None else [round(share[s["id"]], 3), v["n"], med.get(s["primary"])])
+    r.append(None if not v or v.get("self") is None else [round(share[s["id"]], 3), v["n"], med.get(s["primary"]), (v.get("years") or [2024, 2025])])
     r.append(" ".join(i for i in issns.get(s["id"], []) if i != s["issn"]))
+    r.append(s.get("infield_status"))
     rows.append(r)
 out = {"version": d["version"], "method": d.get("method"), "built": d["built"], "window": d["window"], "y0": y0,
-       "subfields": d["subfields"], "cols": COLS + ["mix", "w", "c", "signals", "sc", "issns"], "rows": rows}
+       "subfields": d["subfields"], "cols": COLS + ["mix", "w", "c", "signals", "sc", "issns", "ist"], "rows": rows}
 p = os.path.join(D, "sources.json")
 json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(os.path.getsize(p), "bytes")

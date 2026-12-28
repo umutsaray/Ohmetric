@@ -1,0 +1,34 @@
+{
+ "built": "2026-12-28",
+ "version": "2026-12-28",
+ "method": "0.4",
+ "window": [
+  2023,
+  2025
+ ],
+ "code_commit": "f703942963d1cde495f48ca8527a3c99c3d6de84",
+ "data_source": "OpenAlex (CC0), api.openalex.org",
+ "sources": 4997,
+ "journals": 2248,
+ "conferences": 2749,
+ "ranked": 4096,
+ "infield_status": {
+  "complete": 4743,
+  "no_items": 254
+ },
+ "rules": {
+  "min_works": 50,
+  "min_share": "1/3",
+  "min_in_scope_cited_items": 30,
+  "ranking_measure": "cit2y_in",
+  "ranked_within": "primary subfield and source type",
+  "bootstrap": 1000
+ },
+ "sha256": {
+  "data/journals.json": "7d230099f5665f937f155603125a02cd6fed6c3cadde093a49c7472fbaa05ec9",
+  "data/sources.json": "5673c06efcfdeb0dcdc1d857fe66937f27e10451e2c5c45fffe660779ef429f1",
+  "pipeline/cache/infield.json": "5c1a0e4fc4def218ce5c55d662b8ab9a4c1a733aadbe56f297e93334d51bc6ff",
+  "pipeline/cache/selfcite.json": "b2ac8e5d605e77f993f7acc19d5e0a2e9c3ce42d7163d3d9b39274a90db839a8",
+  "pipeline/cache/issns.json": "02f15df9d7c4bfa2243f86a7667cd42d502e7019a3efb457042a3597aa2e815f"
+ }
+}
