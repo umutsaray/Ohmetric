@@ -1,0 +1,77 @@
+{
+ "journals": 100,
+ "articles_only": true,
+ "full_set": {
+  "median_pct": 1.4295778513787993,
+  "p90_pct": 3.8965811193056332,
+  "max_pct": 7.297019527235355
+ },
+ "newest_20": {
+  "rho": 0.8866246624662465,
+  "rho_ci": [
+   0.8317719771977197,
+   0.918068106810681
+  ],
+  "mae_pts": 0.4096411336673091,
+  "p90_abs_err_pts": 1.9159077961821753,
+  "bias_pts": -0.019857370792555028
+ },
+ "random_20": {
+  "rho_median": 0.8923012301230122,
+  "rho_draw_range": [
+   0.850039903990399,
+   0.9232676267626762
+  ],
+  "mae_pts": 0.43285619365310346,
+  "p90_abs_err_pts": 1.763750154090578,
+  "journals_with_fewer_articles": 0
+ },
+ "random_30": {
+  "rho_median": 0.9300210021002098,
+  "rho_draw_range": [
+   0.9035922592259225,
+   0.950014101410141
+  ],
+  "mae_pts": 0.3378244431642132,
+  "p90_abs_err_pts": 1.3000480801762389,
+  "journals_with_fewer_articles": 0
+ },
+ "random_50": {
+  "rho_median": 0.9659705970597059,
+  "rho_draw_range": [
+   0.954156915691569,
+   0.9745250525052503
+  ],
+  "mae_pts": 0.19471688213731825,
+  "p90_abs_err_pts": 0.8575775155824834,
+  "journals_with_fewer_articles": 1
+ },
+ "bland_altman_50": {
+  "mean_diff_pts": 0.21644270324131756,
+  "loa_pts": [
+   -0.9595615035893171,
+   1.3924469100719523
+  ]
+ },
+ "random_100": {
+  "rho_median": 0.9927512751275126,
+  "rho_draw_range": [
+   0.9893975397539753,
+   0.9956306630663064
+  ],
+  "mae_pts": 0.0,
+  "p90_abs_err_pts": 0.33017385965927976,
+  "journals_with_fewer_articles": 49
+ },
+ "distinct_vs_links": {
+  "rho": 0.9684368436843683,
+  "median_ratio": 1.144984529458366
+ },
+ "incoming": {
+  "journals": 96,
+  "median_pct": 2.4120064267518853,
+  "p90_pct": 11.692562221263127,
+  "max_pct": 32.015810276679844,
+  "rho_with_outgoing": 0.6442349430276723
+ }
+}

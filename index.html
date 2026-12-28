@@ -380,7 +380,7 @@ function renderProfile(id){
         <ul class="mix">${mix}</ul>
         <p style="color:var(--muted);font-size:14px">${Math.round(s.scope_share*100)}% of this source's items fall in Ohmetric's scope. The rest sit in subfields outside it, such as medicine or materials science.</p>
         <dl class="facts">
-          <div><dt>Self-citation share</dt><dd>${s.sc?`${(s.sc[0]*100).toFixed(1)}%${s.sc[2]!=null?` <span style="color:var(--muted)">(subfield median ${(s.sc[2]*100).toFixed(1)}%)</span>`:''}`:(s.type==='journal'?'Not yet computed':'Not computed for conferences')}</dd></div>
+          <div><dt>Cited works from the journal itself</dt><dd>${s.sc?`${(s.sc[0]*100).toFixed(1)}%${s.sc[2]!=null?` <span style="color:var(--muted)">(subfield median ${(s.sc[2]*100).toFixed(1)}%)</span>`:''}`:(s.type==='journal'?'Not yet computed':'Not computed for conferences')}</dd></div>
           <div><dt>Open access</dt><dd>${s.oa?'Yes':'No'}</dd></div>
           <div><dt>Listed in DOAJ</dt><dd>${s.doaj?'Yes':'No'}</dd></div>
           <div><dt>Article charge</dt><dd>${s.apc?`US$ ${fmt.format(s.apc)}`:'Not reported'}</dd></div>
@@ -429,19 +429,19 @@ function renderMethod(){
   <h2>Data</h2>
   <p>All data comes from <a href="https://openalex.org">OpenAlex</a>, an open catalogue of scholarly works released under CC0. Ohmetric adds no private data and buys none. ${DB?`This build (${esc(DB.version)}) was made on ${esc(DB.built)}.`:''}</p>
   <h2>Scope</h2>
-  <p>Ohmetric covers ten OpenAlex subfields: Artificial Intelligence; Computer Networks and Communications; Computer Vision and Pattern Recognition; Hardware and Architecture; Information Systems; Signal Processing; Software; Biomedical Engineering; Control and Systems Engineering; and Electrical and Electronic Engineering.</p>
+  <p>Ohmetric covers thirteen OpenAlex subfields. From Computer Science: Artificial Intelligence; Computational Theory and Mathematics; Computer Networks and Communications; Computer Science Applications; Computer Vision and Pattern Recognition; Hardware and Architecture; Human-Computer Interaction; Information Systems; Signal Processing; and Software. From Engineering: Biomedical Engineering; Control and Systems Engineering; and Electrical and Electronic Engineering.</p>
   <h2>Who is included</h2>
   <p>A journal or conference series is included when, in ${w}, it published at least 50 articles, reviews, preprints or conference papers in scope, and at least one third of everything it published in those years falls in scope. The one-third rule keeps interdisciplinary venues such as biomedical engineering journals, whose papers also spread into medical subfields, while leaving out general journals that only occasionally publish engineering work. Inclusion is automatic. There is no application and no fee, and no source can pay to be listed or to change its position.</p>
   <h2>Measures</h2>
   <ul>
-    <li><b>2-year citedness</b>: the average number of citations received in ${DB?DB.window[1]:2025} by the source's in-field items published in the two years before. Only items whose primary topic falls in the ten subfields count, so a source cannot rank in an engineering subfield on citations to its work in other fields. OpenAlex's source-wide <code>2yr_mean_citedness</code>, which counts every item, is shown on each profile for reference.</li>
+    <li><b>2-year citedness</b>: the average number of citations received in ${DB?DB.window[1]:2025} by the source's in-field items published in the two years before. Only items whose primary topic falls in the thirteen subfields count, so a source cannot rank in an engineering subfield on citations to its work in other fields. OpenAlex's source-wide <code>2yr_mean_citedness</code>, which counts every item, is shown on each profile for reference.</li>
     <li><b>Percentile</b>: the share of sources of the same type and primary subfield whose 2-year citedness is lower. Journals and conference series are ranked separately, because conference papers are cited about half as often as journal articles, and subfields are kept apart because citation habits differ a lot between, say, software engineering and biomedical engineering.</li>
     <li><b>Likely range</b>: a 95% bootstrap interval for the 2-year citedness (1,000 resamples of the source's in-field items), expressed as the percentiles it spans. For sources with fewer than 100 in-field items this range is typically 20 to 25 points wide, so small differences in percentile mean little.</li>
     <li><b>h-index</b>: the largest number h such that h items from the source have at least h citations each.</li>
   </ul>
   <p>A source receives a percentile when it has at least 100 items in ${w} and at least 30 in-field items in the two cited years. Smaller sources are listed but not ranked, because an average over a few dozen papers can be driven by one highly cited article.</p>
-  <h2>Self-citation share</h2>
-  <p>For journals, Ohmetric takes a fixed random sample of 50 articles from 2024–2025 and counts how many of their distinct references point back to the same journal. Checked against the full reference lists of 100 journals, a sample of this size ranks journals almost exactly as the full lists do (Spearman 0.97, typical error 0.2 percentage points). Sources still measured with the earlier sample of the 20 newest articles are updated week by week. The share is shown next to the median for the journal's subfield. It is not a signal: leading journals in narrow fields, such as solid-state circuits or power electronics, cite themselves often for good reasons. The sample is small, so treat a single value as a rough estimate. Conferences are not measured yet.</p>
+  <h2>Self-citation: share of cited works from the journal itself</h2>
+  <p>For journals, Ohmetric takes a fixed random sample of 50 articles from the last two complete years (now 2024–2025) and lists the distinct works they cite. The figure shown is the share of those distinct works that were published in the journal itself. This differs slightly from the usual self-citation rate, which counts every citation link, so a work cited by ten sampled articles counts ten times; in a check on 100 journals the two ranked journals almost identically (Spearman 0.97). Checked against the full reference lists of the same 100 journals, a sample of 50 articles ranks journals almost exactly as the full lists do (Spearman 0.97, typical error 0.2 percentage points). The share is shown next to the median for the journal's subfield. It is not a signal: leading journals in narrow fields, such as solid-state circuits or power electronics, cite themselves often for good reasons, and the share rises with the size of a journal's archive. The sample is small, so treat a single value as an estimate.</p>
   <p>Ohmetric does not assign quartiles or impact factors, and its numbers are not comparable with Journal Citation Reports or Scopus CiteScore.</p>
   <h2>Signals</h2>
   <p>Signals point to patterns worth a closer look. They are not verdicts, and a source with a signal is not accused of misconduct.</p>
@@ -515,8 +515,8 @@ async function runCheck(q){
     const typeOk = src.type==='journal' || src.type==='conference';
     const rules=[
       {ok:typeOk, t:'Is a journal or a conference series', d: typeOk?`OpenAlex lists it as a ${esc(src.type)}.`:`OpenAlex lists it as a ${esc(src.type||'source of unknown type')}. Repositories, book series and other types are not covered.`},
-      {ok:inScope>=50, t:`At least 50 in-scope items in ${y0}–${y1}`, d:`It has ${fmt.format(inScope)} articles, reviews, preprints or conference papers in Ohmetric's ten subfields in those years.`},
-      {ok:share>=0.33, t:'At least one third of its items in scope', d:`${Math.round(share*100)}% of its ${fmt.format(total)} items fall in scope.${top?` Its largest subfields: ${top}.`:''}`},
+      {ok:inScope>=50, t:`At least 50 in-scope items in ${y0}–${y1}`, d:`It has ${fmt.format(inScope)} articles, reviews, preprints or conference papers in Ohmetric's thirteen subfields in those years.`},
+      {ok:3*inScope>=total, t:'At least one third of its items in scope', d:`${Math.round(share*100)}% of its ${fmt.format(total)} items fall in scope.${top?` Its largest subfields: ${top}.`:''}`},
     ];
     const pass=rules.every(r=>r.ok);
     const fixes=[];

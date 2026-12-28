@@ -42,7 +42,7 @@ _LAST = date.today().year - 1
 YEARS = (_LAST - 2, _LAST)     # window for inclusion: the last three complete years, rolling each January
 MIN_WORKS = 50                # in-scope works in the window
 MIN_RANKED = 100              # items in the window needed for a subfield percentile
-MIN_SHARE = 0.33              # share of a source's works that fall in scope (one third)
+MIN_SHARE = 1 / 3             # share of a source's works that fall in scope (exactly one third)
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "journals.json")
 
@@ -174,7 +174,7 @@ def main():
         if total == 0:
             continue
         share = min(in_scope / total, 1.0)
-        if share < MIN_SHARE:
+        if 3 * in_scope < total:  # integer test: exactly one third, no rounding
             continue
         primary = max(per_source[sid], key=per_source[sid].get)
         st = s.get("summary_stats") or {}
@@ -212,7 +212,7 @@ def main():
         "built": date.today().isoformat(),
         "source": "OpenAlex (CC0)",
         "window": list(YEARS),
-        "rules": {"min_works": MIN_WORKS, "min_share": MIN_SHARE},
+        "rules": {"min_works": MIN_WORKS, "min_share": "1/3"},
         "subfields": {str(k): v for k, v in SCOPE.items()},
         "sources": rows,
     }

@@ -58,7 +58,7 @@ def page(s):
         rank = (f"Percentile {s['pct']} among {s['peers']} {peers} in {sub} ({rng}, given the number of items). "
                 f"OpenAlex's 2-year citedness over all of its items, including those outside the field, is {f2(s['cit2y'])}.")
     v = SC.get(sid)
-    selfc = (f"{100 * v['self'] / v['n']:.1f}% of references in a sample of its 2024–2025 articles point to the journal itself."
+    selfc = (f"{100 * v['self'] / v['n']:.1f}% of the distinct works cited by a sample of its recent articles were published in the journal itself."
              if v and v.get("self") is not None else None)
     def sigtext(g):
         if g["k"] == "volume_spike":
