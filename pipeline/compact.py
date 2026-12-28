@@ -4,7 +4,7 @@ D = os.path.join(os.path.dirname(__file__), "..", "data")
 d = json.load(open(os.path.join(D, "journals.json"), encoding="utf-8"))
 COLS = ["id","name","type","issn","publisher","country","homepage","oa","doaj","apc",
         "works_total","cites_total","cit2y","h","window_works","scope_share","primary","pct",
-        "cit2y_in","n_in","pct_lo","pct_hi","peers"]
+        "cit2y_in","n_in","pct_lo","pct_hi","peers","ncs","rank"]
 y0 = d["sources"][0]["series"][0]["y"]
 C = os.path.join(os.path.dirname(__file__), "cache")
 sc = json.load(open(os.path.join(C, "selfcite.json"))) if os.path.exists(os.path.join(C, "selfcite.json")) else {}
@@ -24,6 +24,7 @@ for s in d["sources"]:
     if r[6]: r[6] = r[6].split(";")[0].split("?")[0]  # drop session ids and query strings
     r[12] = round(s["cit2y"], 2); r[15] = round(s["scope_share"], 2)
     if r[18] is not None: r[18] = round(r[18], 2)
+    if r[23] is not None: r[23] = round(r[23], 2)
     r.append([x for k, v in s["mix"].items() for x in (int(k), v)])
     r.append([p["w"] for p in s["series"]])
     r.append([p["c"] for p in s["series"]])

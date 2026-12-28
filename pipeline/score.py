@@ -1,5 +1,10 @@
 """
-Ohmetric scoring, methods v0.4. Run after build_index.py and infield_cit.py.
+Ohmetric scoring, methods v0.5 (v0.4 until every source has per-item subfields).
+
+v0.5: ranks by a field-normalised citation score: each in-field item's citations
+divided by the index mean for its subfield, publication year and kind of source.
+Percentile ranges leave the source itself out of the comparison group; groups of
+fewer than 10 sources also get a rank. Primary-subfield ties go to the lowest id. Run after build_index.py and infield_cit.py.
 
 Changes from v0.3 (responding to an external review):
 - The ranking measure is the in-scope two-year citation mean (cit2y_in), from
@@ -25,7 +30,7 @@ MIN_RANKED = 100
 MIN_IN = 30
 B = 1000
 SEED = 20261227
-METHOD = "0.4"
+METHOD = "0.5"
 
 
 def main():
@@ -35,34 +40,63 @@ def main():
     groups = defaultdict(list)
     y_cite = d["window"][1]
     scope = "|".join(str(k) for k in sorted(int(k) for k in d["subfields"]))
+    items = {}
     for r in d["sources"]:
+        # primary subfield: the largest in-scope subfield, ties to the lowest id
+        r["primary"] = max((int(k) for k in r["mix"]), key=lambda k: (r["mix"][str(k)], -k))
         v = inf.get(r["id"])
         # use cached citations only if they belong to this citing year and this scope
         if v and v.get("y") == y_cite and v.get("scope", scope) == scope:
-            c = np.array(v["c"], dtype=float)
-            r["infield_status"] = "complete" if c.size else "no_items"
+            items[r["id"]] = v
+            r["infield_status"] = "complete" if v["c"] else "no_items"
         else:
-            c = np.array([], dtype=float)
             r["infield_status"] = "pending"
+    # Field normalisation (method 0.5): each item's citations divided by the mean citations of all
+    # in-field items in the index with the same subfield and publication year, published in the same kind of
+    # source (journal or conference). OpenAlex item types are not used: many proceedings papers are typed as
+    # articles, which would compare them with journal articles.
+    norm = bool(items) and all(v.get("v", 1) >= 2 for v in items.values())
+    expected = {}
+    if norm:
+        tot = defaultdict(lambda: [0.0, 0])
+        stype = {r["id"]: r["type"] for r in d["sources"]}
+        for sid, v in items.items():
+            for c, sf, y in zip(v["c"], v["sf"], v["years"]):
+                e = tot[(sf, y, stype[sid])]; e[0] += c; e[1] += 1
+        expected = {k: a / n for k, (a, n) in tot.items() if n}
+    for r in d["sources"]:
+        v = items.get(r["id"])
+        c = np.array(v["c"] if v else [], dtype=float)
         r["n_in"] = int(c.size)
         r["cit2y_in"] = round(float(c.mean()), 3) if c.size else None
+        r["ncs"] = None
+        x = c
+        if norm and c.size:
+            e = np.array([expected.get((sf, y, r["type"]), 0.0) for sf, y in zip(v["sf"], v["years"])])
+            x = np.where(e > 0, c / np.where(e > 0, e, 1), np.nan)
+            x = x[~np.isnan(x)]
+            r["ncs"] = round(float(x.mean()), 3) if x.size else None
+        r["score"] = r["ncs"] if norm else r["cit2y_in"]
         r["ci"] = None
-        r["pct"] = r["pct_lo"] = r["pct_hi"] = r["peers"] = None
-        if r["window_works"] >= MIN_RANKED and c.size >= MIN_IN:
-            bs = rng.choice(c, (B, c.size), replace=True).mean(axis=1)
-            r["ci"] = [round(float(x), 3) for x in np.percentile(bs, [2.5, 97.5])]
+        r["pct"] = r["pct_lo"] = r["pct_hi"] = r["peers"] = r["rank"] = None
+        if r["window_works"] >= MIN_RANKED and x.size >= MIN_IN:
+            bs = rng.choice(x, (B, x.size), replace=True).mean(axis=1)
+            r["ci"] = [round(float(q), 3) for q in np.percentile(bs, [2.5, 97.5])]
             groups[(r["primary"], r["type"])].append(r)
     for rs in groups.values():
-        vals = np.sort([r["cit2y_in"] for r in rs])
-        n = len(vals)
-
-        def p(x):
-            return int(round(min(100, 100 * np.searchsorted(vals, x, side="left") / max(n - 1, 1))))
-
+        n = len(rs)
+        allv = np.array([r["score"] for r in rs])
         for r in rs:
-            r["pct"], r["pct_lo"], r["pct_hi"], r["peers"] = p(r["cit2y_in"]), p(r["ci"][0]), p(r["ci"][1]), n
-    d["method"] = METHOD
-    d["rules"].update({"min_in_scope_cited_items": MIN_IN, "ranking_measure": "cit2y_in",
+            # compare with the other sources of the group only (the source itself is left out)
+            others = np.sort(np.delete(allv, rs.index(r)))
+
+            def p(x):
+                return int(round(100 * np.searchsorted(others, x, side="left") / max(n - 1, 1)))
+
+            r["pct"], r["pct_lo"], r["pct_hi"], r["peers"] = p(r["score"]), p(r["ci"][0]), p(r["ci"][1]), n
+            r["rank"] = int(np.sum(others > r["score"])) + 1  # 1 = highest citedness; ties share a rank
+    d["method"] = METHOD if norm else "0.4"
+    d["rules"].update({"min_in_scope_cited_items": MIN_IN, "ranking_measure": "ncs" if norm else "cit2y_in",
                        "ranked_within": "primary subfield and source type", "bootstrap": B})
     json.dump(d, open(DATA, "w", encoding="utf-8"), ensure_ascii=False)
     print("ranked:", sum(r["pct"] is not None for r in d["sources"]), "of", len(d["sources"]))

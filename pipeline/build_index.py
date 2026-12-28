@@ -176,7 +176,8 @@ def main():
         share = min(in_scope / total, 1.0)
         if 3 * in_scope < total:  # integer test: exactly one third, no rounding
             continue
-        primary = max(per_source[sid], key=per_source[sid].get)
+        # largest in-scope subfield; ties go to the lowest subfield id, so the rule is explicit
+        primary = max(per_source[sid], key=lambda k: (per_source[sid][k], -int(k)))
         st = s.get("summary_stats") or {}
         series = [{"y": y, "w": yrs.get(y, {}).get("works_count", 0),
                    "c": yrs.get(y, {}).get("cited_by_count", 0)}

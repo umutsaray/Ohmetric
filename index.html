@@ -192,7 +192,7 @@ const SIG = {
   citedness_outlier:{t:'Unusual citation level',d:v=>`Two-year citedness (${fmt2.format(v)}) is far above other sources in the same subfield. This can be genuine impact, or a sign of coordinated citation. Worth a closer look.`},
   very_high_output:{t:'Very high output',d:v=>`${fmt.format(v)} items in one year. Not a problem on its own, but review capacity is harder to judge at this scale.`}
 };
-let DB = null, state = {q:'', sf:'all', type:'all', oa:'all', sort:'cit2y_in', dir:-1, shown:50};
+let DB = null, state = {q:'', sf:'all', type:'all', oa:'all', sort:'ncs', dir:-1, shown:50};
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -321,13 +321,13 @@ function table(){
   const body=rows.slice(0,state.shown).map(s=>`<tr>
     <td><a class="name" href="#/source/${s.id}">${esc(s.name)}</a><span class="sub">${esc(s.publisher||'Publisher unknown')}${s.type==='conference'?' · Conference':''}</span></td>
     <td class="hide-sm">${esc(DB.subfields[s.primary])}</td>
-    <td class="num">${s.cit2y_in==null?'–':fmt2.format(s.cit2y_in)}</td>
-    <td class="num">${s.pct==null?'<span title="Too few items to rank">Not ranked</span>':`<span class="pct" title="Likely range ${s.pct_lo}–${s.pct_hi}, among ${s.peers} ${s.type==='conference'?'conference series':'journals'}">${s.pct}<i><b style="width:${s.pct}%"></b></i></span>`}</td>
+    <td class="num">${s.ncs==null?'–':fmt2.format(s.ncs)}</td>
+    <td class="num">${s.pct==null?'<span title="Too few items to rank">Not ranked</span>':s.peers<10?`<span title="Small group: rank shown instead of a percentile">${s.rank} of ${s.peers}</span>`:`<span class="pct" title="Likely range ${s.pct_lo}–${s.pct_hi}, among ${s.peers} ${s.type==='conference'?'conference series':'journals'}${s.peers<20?' (small group)':''}">${s.pct}<i><b style="width:${s.pct}%"></b></i></span>`}</td>
     <td class="num hide-sm">${s.h??'–'}</td>
     <td class="hide-sm">${s.oa?'<span class="tag">Open access</span>':''}${s.signals.length?`<span class="tag flag">${s.signals.length} signal${s.signals.length>1?'s':''}</span>`:''}</td>
   </tr>`).join('');
   document.getElementById('tbl').innerHTML = rows.length ? `<table>
-    <thead><tr>${col('name','Source')}<th class="hide-sm">Primary subfield</th>${col('cit2y_in','2-year citedness','num')}${col('pct','Percentile','num')}${col('h','h-index','num hide-sm')}<th class="hide-sm">Notes</th></tr></thead>
+    <thead><tr>${col('name','Source')}<th class="hide-sm">Primary subfield</th>${col('ncs','Citation score','num')}${col('pct','Percentile','num')}${col('h','h-index','num hide-sm')}<th class="hide-sm">Notes</th></tr></thead>
     <tbody>${body}</tbody></table>
     ${rows.length>state.shown?`<p class="more"><button class="btn" id="more">Show 50 more</button></p>`:''}`
     : `<div class="empty"><h2>No sources match</h2><p>Try a shorter name, an ISSN, or clear the filters.</p></div>`;
@@ -361,13 +361,14 @@ function renderProfile(id){
     <h1>${esc(s.name)}</h1>
     <p class="meta">${esc(s.publisher||'Publisher unknown')}${s.country?`, ${esc(s.country)}`:''} · ${s.type==='conference'?'Conference proceedings':'Journal'}${s.issn?` · ISSN ${esc(s.issn)}`:''}</p>
     <dl class="figs">
+      <div><dt>Citation score (1.00 = index average)</dt><dd>${s.ncs==null?'–':fmt2.format(s.ncs)}</dd></div>
+      <div><dt>${s.peers&&s.peers<10?'Rank':'Percentile'} among ${s.type==='conference'?'conferences':'journals'} in ${esc(DB.subfields[s.primary])}</dt><dd>${s.pct==null?'<span style="font-size:20px">Not ranked</span>':s.peers<10?`${s.rank} <span style="font-size:18px">of ${s.peers}</span>`:s.pct}</dd></div>
       <div><dt>2-year citedness, in-field items</dt><dd>${s.cit2y_in==null?'–':fmt2.format(s.cit2y_in)}</dd></div>
-      <div><dt>Percentile among ${s.type==='conference'?'conferences':'journals'} in ${esc(DB.subfields[s.primary])}</dt><dd>${s.pct==null?'<span style="font-size:20px">Not ranked</span>':s.pct}</dd></div>
       <div><dt>h-index</dt><dd>${s.h??'–'}</dd></div>
       <div><dt>Items, ${DB.window[0]}–${DB.window[1]}</dt><dd>${fmt.format(s.window_works)}</dd></div>
     </dl>
     ${s.pct==null&&s.ist==='pending'?`<p style="color:var(--muted);margin:-20px 0 32px">In-field citations for this source have not been collected for the current window yet. They are added at the next weekly build, and the source is not ranked until then.</p>`:s.pct==null?`<p style="color:var(--muted);margin:-20px 0 32px">This source is listed but not ranked: it needs at least 100 items in ${DB.window[0]}–${DB.window[1]} and at least 30 in-field items in ${DB.window[0]}–${DB.window[1]-1} (it has ${fmt.format(s.window_works)} and ${fmt.format(s.n_in)}). Averages over few items swing too much to compare.</p>`
-      :`<p style="color:var(--muted);margin:-20px 0 32px">Compared with ${s.peers} ${s.type==='conference'?'conference series':'journals'} in the same subfield. Given how much a mean over ${fmt.format(s.n_in)} items can vary, ${s.pct_lo===s.pct_hi?`the percentile is stable at ${s.pct}.`:`the percentile likely lies between ${s.pct_lo} and ${s.pct_hi}.`} Across all its items, including those outside the field, OpenAlex gives a 2-year citedness of ${fmt2.format(s.cit2y)}.</p>`}
+      :`<p style="color:var(--muted);margin:-20px 0 32px">${s.peers<20?`This is a small group, so ${s.peers<10?'a rank is shown instead of a percentile':'percentiles move in coarse steps'}. `:''}Compared with ${s.peers} ${s.type==='conference'?'conference series':'journals'} in the same subfield. Given how much a mean over ${fmt.format(s.n_in)} items can vary, ${s.pct_lo===s.pct_hi?`the percentile is stable at ${s.pct}.`:`the percentile likely lies between ${s.pct_lo} and ${s.pct_hi}.`} Across all its items, including those outside the field, OpenAlex gives a 2-year citedness of ${fmt2.format(s.cit2y)}.</p>`}
     <div class="cols">
       <div>
         <h2>Output and citations, last ten years</h2>
@@ -434,9 +435,10 @@ function renderMethod(){
   <p>A journal or conference series is included when, in ${w}, it published at least 50 articles, reviews, preprints or conference papers in scope, and at least one third of everything it published in those years falls in scope. The one-third rule keeps interdisciplinary venues such as biomedical engineering journals, whose papers also spread into medical subfields, while leaving out general journals that only occasionally publish engineering work. Inclusion is automatic. There is no application and no fee, and no source can pay to be listed or to change its position.</p>
   <h2>Measures</h2>
   <ul>
-    <li><b>2-year citedness</b>: the average number of citations received in ${DB?DB.window[1]:2025} by the source's in-field items published in the two years before. Only items whose primary topic falls in the thirteen subfields count, so a source cannot rank in an engineering subfield on citations to its work in other fields. OpenAlex's source-wide <code>2yr_mean_citedness</code>, which counts every item, is shown on each profile for reference.</li>
-    <li><b>Percentile</b>: the share of sources of the same type and primary subfield whose 2-year citedness is lower. Journals and conference series are ranked separately, because conference papers are cited about half as often as journal articles, and subfields are kept apart because citation habits differ a lot between, say, software engineering and biomedical engineering.</li>
-    <li><b>Likely range</b>: a 95% bootstrap interval for the 2-year citedness (1,000 resamples of the source's in-field items), expressed as the percentiles it spans. For sources with fewer than 100 in-field items this range is typically 20 to 25 points wide, so small differences in percentile mean little.</li>
+    <li><b>Citation score</b> (from method 0.5): for each in-field item published in the two years before ${DB?DB.window[1]:2025}, the citations it received in ${DB?DB.window[1]:2025} divided by the average for all in-field items in the index of the same subfield and publication year, in the same kind of source (journal or conference). The score is the mean of these ratios, so 1.00 is the index average and 2.00 twice that. Dividing item by item means that a source publishing in several subfields, or holding its conference in one year but not the next, is compared fairly. Most sources score below 1.00 because a few highly cited papers raise the average.</li>
+    <li><b>2-year citedness</b>: the plain average number of citations received in ${DB?DB.window[1]:2025} by the source's in-field items published in the two years before. Only items whose primary topic falls in the thirteen subfields count. OpenAlex's source-wide <code>2yr_mean_citedness</code>, which counts every item, is shown on each profile for reference.</li>
+    <li><b>Percentile</b>: the share of the other sources of the same type and primary subfield whose citation score is lower. The primary subfield is the one with most of the source's in-field items; a tie goes to the subfield listed first by OpenAlex identifier. Journals and conference series are ranked separately, because conference papers are cited about half as often as journal articles. In groups of fewer than 20 sources percentiles move in coarse steps, and in groups of fewer than 10 a rank such as 3 of 6 is shown instead.</li>
+    <li><b>Likely range</b>: a 95% bootstrap interval for the citation score (1,000 resamples of the source's in-field items), expressed as the percentiles it spans among the other sources of its group. Strictly, it shows how far the rank could move if the source's own items had come out differently, with the other sources held fixed; resampling every source at once gives almost the same widths. For sources with fewer than 100 in-field items the range is typically 20 to 25 points wide, so small differences in percentile mean little.</li>
     <li><b>h-index</b>: the largest number h such that h items from the source have at least h citations each.</li>
   </ul>
   <p>A source receives a percentile when it has at least 100 items in ${w} and at least 30 in-field items in the two cited years. Smaller sources are listed but not ranked, because an average over a few dozen papers can be driven by one highly cited article.</p>

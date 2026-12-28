@@ -57,7 +57,9 @@ def page(s):
     else:
         rng = (f"stable at {s['pct']}" if s["pct_lo"] == s["pct_hi"]
                else f"likely between {s['pct_lo']} and {s['pct_hi']}")
-        rank = (f"Percentile {s['pct']} among {s['peers']} {peers} in {sub} ({rng}, given the number of items). "
+        head = (f"Rank {s['rank']} of {s['peers']} {peers} in {sub}" if s["peers"] < 10
+                else f"Percentile {s['pct']} among {s['peers']} {peers} in {sub}")
+        rank = (f"{head} by citation score ({rng}, given the number of items). "
                 f"OpenAlex's 2-year citedness over all of its items, including those outside the field, is {f2(s['cit2y'])}.")
     v = SC.get(sid)
     selfc = (f"{100 * v['self'] / v['n']:.1f}% of the distinct works cited by a sample of its recent articles were published in the journal itself."
@@ -83,8 +85,9 @@ def page(s):
            f"<p class=\"m\">{e(s['publisher'] or 'Publisher unknown')}{', ' + e(s['country']) if s['country'] else ''} · {typ}"
            f"{' · ISSN ' + e(s['issn']) if s['issn'] else ''} · Primary subfield: {e(sub)}</p>",
            "<dl>",
+           f"<div><dt>Citation score (1.00 = index average)</dt><dd>{f2(s.get('ncs'))}</dd></div>",
            f"<div><dt>2-year citedness, in-field items</dt><dd>{f2(s['cit2y_in'])}</dd></div>",
-           f"<div><dt>Percentile among {peers}</dt><dd>{'Not ranked' if s['pct'] is None else s['pct']}</dd></div>",
+           f"<div><dt>{'Rank' if (s['peers'] or 99) < 10 else 'Percentile'} among {peers}</dt><dd>{'Not ranked' if s['pct'] is None else (str(s['rank']) + ' of ' + str(s['peers']) if s['peers'] < 10 else s['pct'])}</dd></div>",
            f"<div><dt>h-index</dt><dd>{s['h'] if s['h'] is not None else '–'}</dd></div>",
            f"<div><dt>Items, {W0}–{W1}</dt><dd>{s['window_works']:,}</dd></div></dl>",
            f"<p>{e(rank)}</p>",
