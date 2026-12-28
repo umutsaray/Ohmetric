@@ -52,7 +52,12 @@ def get(path, params):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code == 429:
-                raise SystemExit("Daily OpenAlex budget used up; resume tomorrow.")
+                body = e.read().decode("utf-8", "replace")
+                if "daily_budget" in body or "Insufficient budget" in body:
+                    raise SystemExit("Daily OpenAlex budget used up; resume tomorrow.")
+                # per-second rate limit: back off and retry
+                time.sleep(float(e.headers.get("Retry-After") or 2 ** attempt))
+                continue
             time.sleep(2 ** attempt)
         except Exception:  # noqa: BLE001
             time.sleep(2 ** attempt)
@@ -98,6 +103,15 @@ def self_share(sid):
     return {"n": len(refs), "works": len(d["results"]), "self": hits, "m": METHOD}
 
 
+def safe_share(sid):
+    """self_share, but a source whose requests keep failing is skipped and retried next run."""
+    try:
+        return self_share(sid)
+    except RuntimeError:
+        print(f"skipped {sid}: requests failed", flush=True)
+        return None
+
+
 def main():
     db = json.load(open(DATA, encoding="utf-8"))
     rows = db["sources"]
@@ -118,7 +132,9 @@ def main():
                 print(f"stopping: {remaining} credits left")
                 break
             batch = todo[k:k + 30]
-            for sid, res in zip(batch, ex.map(self_share, batch)):
+            for sid, res in zip(batch, ex.map(safe_share, batch)):
+                if res is None:
+                    continue
                 cache[sid] = res
                 done += 1
             save(SC_CACHE, cache)
