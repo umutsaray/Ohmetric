@@ -178,7 +178,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <footer>
   <div class="wrap">
     <span>Ohmetric is independent. The index is free to use, and always will be.</span> <a href="/sources/">All sources</a> <a href="#/cite">How to cite</a>
-    <span>Data: <a href="https://openalex.org">OpenAlex</a> (CC0). Ohmetric is not affiliated with Clarivate, Elsevier or OpenAlex.</span>
+    <span>Source data: <a href="https://openalex.org">OpenAlex</a> (CC0). Ohmetric data: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Ohmetric is not affiliated with Clarivate, Elsevier or OpenAlex.</span>
   </div>
 </footer>
 
@@ -429,7 +429,7 @@ function renderMethod(){
   <h1>Method</h1>
   <p>Ohmetric is built to be checked. This page lists every rule used to select and score sources. If a rule changes, the method version changes with it${DB&&DB.method?` (this build uses method ${esc(DB.method)})`:''}.</p>
   <h2>Data</h2>
-  <p>All data comes from <a href="https://openalex.org">OpenAlex</a>, an open catalogue of scholarly works released under CC0. Ohmetric adds no private data and buys none. ${DB?`This build (${esc(DB.version)}) was made on ${esc(DB.built)}.`:''}</p>
+  <p>All data comes from <a href="https://openalex.org">OpenAlex</a>, an open catalogue of scholarly works released under CC0. Ohmetric adds no private data and buys none. The values Ohmetric computes, such as citation scores, percentiles and self-citation shares, are released under CC BY 4.0: anyone may reuse them, provided they cite Ohmetric (see <a href="#/cite">how to cite</a>). ${DB?`This build (${esc(DB.version)}) was made on ${esc(DB.built)}.`:''}</p>
   <h2>Scope</h2>
   <p>Ohmetric covers thirteen OpenAlex subfields. From Computer Science: Artificial Intelligence; Computational Theory and Mathematics; Computer Networks and Communications; Computer Science Applications; Computer Vision and Pattern Recognition; Hardware and Architecture; Human-Computer Interaction; Information Systems; Signal Processing; and Software. From Engineering: Biomedical Engineering; Control and Systems Engineering; and Electrical and Electronic Engineering.</p>
   <h2>Who is included</h2>
@@ -474,7 +474,7 @@ function renderCite(){
 }`;
   app.innerHTML=`<article class="prose">
   <h1>How to cite</h1>
-  <p>Ohmetric is free to use, and its data is released under CC0, so you may reuse it without asking. If you use Ohmetric's numbers, rankings or data in a paper, report or thesis, we ask that you cite it. Citations are how a free, independent index shows that it is used, and they help keep it running.</p>
+  <p>Ohmetric is free to use. The values it computes, such as citation scores, percentiles and self-citation shares, are released under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a> licence (CC BY 4.0). You may copy, share and build on them for any purpose, including commercial use, without asking, provided you cite Ohmetric. That applies whenever you use Ohmetric's numbers, rankings or data in a paper, report, thesis, website or product. The underlying OpenAlex records stay under CC0.</p>
   <h2>Reference</h2>
   <p>${ref}</p>
   <p>Give the build you used, because numbers change from one weekly build to the next. The current build is shown above and on the <a href="#/method">method</a> page. To refer to one source, add its profile address, such as <code>https://ohmetric.org/source/S…/</code>.</p>
@@ -589,7 +589,7 @@ function renderAbout(){
   <p>Each source has a profile with its output and citations over ten years, its 2-year citedness and where that sits among sources in the same subfield, its h-index, how much of its work falls in the field, its open access status and article charge, and, for journals, an estimate of how often its articles cite the journal itself. Signals point out patterns worth a closer look, such as output that has tripled in a single year.</p>
   <h2>How it differs from other indexes</h2>
   <ul>
-    <li><b>Open.</b> The data comes from <a href="https://openalex.org">OpenAlex</a>, an open catalogue released under CC0, and every rule is published on the <a href="#/method">method</a> page. Anyone can rebuild the numbers.</li>
+    <li><b>Open.</b> The data comes from <a href="https://openalex.org">OpenAlex</a>, an open catalogue released under CC0, and every rule is published on the <a href="#/method">method</a> page. Anyone can rebuild the numbers. Ohmetric's own values are released under CC BY 4.0, so they can be reused freely with a citation.</li>
     <li><b>No applications, no fees.</b> A source is included when it meets the scope rules, and for no other reason. No journal, publisher or conference can pay to be listed, to rise in a ranking or to have a signal removed.</li>
     <li><b>Compared within a subfield.</b> Citation habits differ widely between, say, software engineering and biomedical engineering, so sources are ranked only against others in their own subfield.</li>
     <li><b>Journals and conferences together.</b> Much of computer science and electronics is published at conferences. Ohmetric treats proceedings as sources in their own right.</li>

@@ -212,6 +212,7 @@ def main():
         "version": date.today().isoformat(),
         "built": date.today().isoformat(),
         "source": "OpenAlex (CC0)",
+        "license": "CC BY 4.0 (values computed by Ohmetric); see https://ohmetric.org/#/cite",
         "window": list(YEARS),
         "rules": {"min_works": MIN_WORKS, "min_share": "1/3"},
         "subfields": {str(k): v for k, v in SCOPE.items()},

@@ -41,6 +41,6 @@ GitHub's "Cite this repository" button gives the same reference from `CITATION.c
 
 ## Licences
 
-The code is released under the MIT licence (see `LICENSE`). The data comes from [OpenAlex](https://openalex.org) under CC0, and the files in `data/` are released under CC0 as well.
+The code is released under the MIT licence (see `LICENSE`). The source data comes from [OpenAlex](https://openalex.org) under CC0. From build 2026-12-28 onward, the values Ohmetric computes and the files in `data/` are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `data/LICENSE.md`): you may reuse them for any purpose, provided you cite Ohmetric as shown above.
 
 Ohmetric is not affiliated with Clarivate, Elsevier, OpenAlex or any publisher.

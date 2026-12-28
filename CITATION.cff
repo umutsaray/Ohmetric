@@ -10,7 +10,7 @@ version: "0.5"
 date-released: "2026-12-28"
 url: "https://ohmetric.org"
 repository-code: "https://github.com/umutsaray/Ohmetric"
-license: CC0-1.0
+license: CC-BY-4.0
 keywords:
   - citation index
   - bibliometrics
