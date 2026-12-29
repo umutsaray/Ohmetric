@@ -1,0 +1,47 @@
+{
+ "missing": 819,
+ "reasons": {
+  "under_20_in_scope_items": 382,
+  "20_to_49_in_scope_items": 226,
+  "in_scope_share_below_one_third": 124,
+  "not_in_openalex": 85,
+  "in_ohmetric_issn_not_linked": 2
+ },
+ "by_quartile": {
+  "under_20_in_scope_items": {
+   "Q1": 67,
+   "Q2": 62,
+   "Q3": 94,
+   "Q4": 120,
+   "-": 39
+  },
+  "20_to_49_in_scope_items": {
+   "Q1": 59,
+   "Q2": 45,
+   "Q3": 57,
+   "Q4": 48,
+   "-": 17
+  },
+  "in_scope_share_below_one_third": {
+   "Q1": 59,
+   "Q2": 32,
+   "Q3": 19,
+   "Q4": 9,
+   "-": 5
+  },
+  "not_in_openalex": {
+   "Q1": 0,
+   "Q2": 1,
+   "Q3": 6,
+   "Q4": 21,
+   "-": 57
+  },
+  "in_ohmetric_issn_not_linked": {
+   "Q1": 0,
+   "Q2": 0,
+   "Q3": 1,
+   "Q4": 0,
+   "-": 1
+  }
+ }
+}

@@ -28,7 +28,7 @@ by_issn = {i: s for s in sjr for i in s["issn"]}
 norm = lambda i: i.replace("-", "").upper()
 match = {}
 for r in S:
-    for i in {norm(i) for i in ([r["issn"]] if r["issn"] else []) + issns.get(r["id"], [])}:
+    for i in sorted({norm(i) for i in ([r["issn"]] if r["issn"] else []) + issns.get(r["id"], [])}):
         if i in by_issn:
             match[r["id"]] = by_issn[i]; break
 J = [r for r in S if r["type"] == "journal"]
@@ -69,6 +69,7 @@ missing13 = [s for s in sjr if s["type"] == "journal" and first(s) in cats13 and
 save("scimago.json", o)
 json_missing = [{"sourceid": s["id"], "issn": s["issn"], "q": s["q"]} for s in missing13]
 save("scimago_missing.json", json_missing)
+save("scimago_matched_ids.json", sorted(r["id"] for r in M))  # Ohmetric ids only; no SCImago values
 # figure: the same matched, ranked journals, positive values only (log axes)
 import matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
