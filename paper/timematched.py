@@ -72,5 +72,7 @@ else:
                     ("published_vs_sjr", (1, 3)), ("matched_vs_published", (0, 1))):
         x, y = a[:, j[0]], a[:, j[1]]
         o[name] = {"rho": rho(x, y), "ci": boot_rho(x, y)}
-    o["ratio_matched_to_c2_median"] = float(np.median(a[:, 0] / np.where(a[:, 2] > 0, a[:, 2], np.nan)[~np.isnan(a[:, 2])])) if False else float(np.nanmedian(np.where(a[:, 2] > 0, a[:, 0] / np.where(a[:, 2] > 0, a[:, 2], 1), np.nan)))
+    pos = a[:, 2] > 0
+    o["median_ratio_matched_to_scopus_c2"] = float(np.median(a[pos, 0] / a[pos, 2]))
+    o["median_ratio_published_to_matched"] = float(np.median(a[a[:, 0] > 0, 1] / a[a[:, 0] > 0, 0]))
     save("timematched.json", o); print(json.dumps(o, indent=1))
